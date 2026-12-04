@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>معرض المشاريع · الحفل الختامي للمعسكرات</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;700&amp;display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-view="room">
+
+
+
+<header class="top">
+  <span class="lockup"><img src="img/logo-white.png" alt="نادي الحاسبات" width="50" height="44"><i class="sep" aria-hidden="true"></i><span class="partner" data-partner></span></span>
+  <div class="tools">
+    <span class="chip" id="sample" hidden>بيانات تجريبية</span>
+    <button class="ibtn pill-bg" id="proj" type="button" aria-label="وضع البروجكتور: الممر يمشي وحده ويفتح كل مشروع" title="وضع البروجكتور"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M10 8.5v3l3-1.5z" fill="currentColor"/><path d="M12 16v4M8 20h8"/></svg></button>
+    <nav class="seg pill-bg" aria-label="طريقة العرض"><a href="#corridor" id="to-corridor">الممر</a><a href="#room" id="to-room">الغرفة</a></nav>
+  </div>
+  <div class="pctl">
+    <button class="ibtn pill-bg" id="p-pause" type="button" aria-label="إيقاف مؤقت" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="i-pause" d="M9 5v14M15 5v14"/><path class="i-play" d="M8 5l11 7-11 7z" hidden/></svg></button>
+    <button class="ibtn pill-bg" id="p-full" type="button" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M16 21h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
+    <a class="ibtn pill-bg" id="p-exit" href="#corridor" aria-label="الخروج من وضع البروجكتور"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+  </div>
+</header>
+
+<main>
+  <!-- الممر -->
+  <section class="view" id="v-corridor" aria-label="ممر المعرض" hidden>
+    <div class="track" id="track">
+      <div class="stage" id="stage">
+        <div class="shells" id="shells"></div>
+        <div class="beyond" id="beyond"></div>
+        <div class="scene"><div class="hall" id="hall"></div></div>
+        <nav class="zones pill-bg" id="zones" aria-label="المعسكرات"></nav>
+        <div class="intro-ui">
+          <p class="eyebrow" data-event></p>
+          <h1 class="mega"><span class="sel" aria-hidden="true"><i></i><i></i><i></i><i></i></span>معرض المشاريع</h1>
+          <p class="hint pill-bg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>مرّر للأسفل لتمشي في الممر</p>
+        </div>
+        <div class="cap" aria-live="polite">
+          <button class="cap-card" id="cap-card" type="button">
+            <span class="cap-no num" id="cap-no"></span>
+            <span class="cap-txt"><b class="cap-name" id="cap-name"></b><span class="cap-meta"><b id="cap-by"></b><i aria-hidden="true">·</i><bdi id="cap-where"></bdi></span></span>
+            <span class="cap-open">افتح البطاقة<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+          </button>
+        </div>
+        <aside class="cqr" aria-label="رمز الدخول من الجوال"><div class="cqr-code" id="cqr"></div><p>كل المشاريع في جوالك</p></aside>
+        <div class="spot" id="spot" hidden></div>
+        <div class="endscreen" id="end" aria-hidden="true">
+          <span class="lockup"><img src="img/logo-white.png" alt="نادي الحاسبات" width="149" height="130"><i class="sep" aria-hidden="true"></i><span class="partner" data-partner></span></span>
+          <p class="end-thanks"><span class="sel" aria-hidden="true"><i></i><i></i><i></i><i></i></span>شكرًا لزيارتكم</p>
+          <p class="end-sub"><span data-event></span> · معرض المشاريع</p>
+          <a class="btn ghost end-again" href="#corridor" id="again">ارجع لبداية الممر</a>
+          <span class="end-band" aria-hidden="true"><i></i><i></i></span>
+        </div>
+        <div class="prog" id="prog"><i></i></div>
+        <div class="veil" id="veil"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- الغرفة -->
+  <section class="view room t-cc" id="v-room">
+    <div class="wrap">
+      <div class="hero">
+        <div class="words">
+          <p class="eyebrow" data-event></p>
+          <h1 id="title" tabindex="0"><span class="hl">معرض المشاريع</span></h1>
+          <p class="selrow" aria-hidden="true"><span class="selbadge" id="selbadge"></span></p>
+          <p class="lead" id="lead"></p>
+          <div class="tabs" id="tabs" role="tablist" aria-label="المعسكرات"></div>
+          <div class="subs" id="subs" role="group" aria-label="المعسكرات الفرعية"></div>
+        </div>
+
+        <div class="info" id="info" aria-live="polite">
+          <p class="count num"><b id="i-now">01</b> / <span id="i-all">01</span></p>
+          <h2 id="i-name"></h2>
+                    <dl><dt>الفريق</dt><dd id="i-by"></dd><dt>المعسكر</dt><dd><bdi id="i-camp"></bdi></dd><dt>ضمن</dt><dd><bdi id="i-in"></bdi></dd></dl>
+          <div class="acts">
+            <button class="btn ghost" id="qr-btn" type="button" aria-expanded="false" aria-controls="qrp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>رمز QR للمشروع</button>
+            <a class="btn" id="i-link" href="#" hidden>افتح المشروع<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14L21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>
+          </div>
+          <div class="qrp" id="qrp" hidden><div class="qrp-code" id="qrp-code"></div><p id="qrp-txt">امسح الرمز لتفتح المشروع في جوال ثاني<small id="qrp-url"></small></p></div>
+        </div>
+
+        <div class="rstage" id="rstage" role="group" aria-label="بطاقات المشاريع" tabindex="-1">
+          <div class="deck" id="cards"></div>
+          <p class="empty" id="empty" hidden>لا توجد مشاريع في هذا المعسكر بعد.</p>
+          <div class="ctl" id="ctl">
+            <button class="round" id="prev" type="button" aria-label="المشروع السابق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+            <div class="dots" id="dots"></div>
+            <button class="round" id="next" type="button" aria-label="المشروع التالي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <section class="index" aria-labelledby="idx-h">
+        <h2 id="idx-h">كل المشاريع</h2>
+        <div id="idx"></div>
+      </section>
+
+      <footer><span>نادي الحاسبات × <span data-partner-name></span></span><a href="https://x.com/uqucc"><bdi class="num">@uqucc</bdi></a></footer>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg" aria-labelledby="pc-name">
+  <div id="dlg-body"></div>
+</dialog>
+
+<script src="data.js"></script>
+<script src="qr.js"></script>
+<script src="poster.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
