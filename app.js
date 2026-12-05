@@ -12,7 +12,7 @@
   function nProjects(n) { return plural(n, 'مشروع واحد', 'مشروعان', 'مشاريع', 'مشروعًا'); }
   function nSubs(n) { return plural(n, 'معسكر واحد', 'معسكران', 'معسكرات', 'معسكرًا'); }
   function setHash(h) { try { history.replaceState(null, '', '#' + h); } catch (e) { /* some viewers refuse */ } }
-  var SEL = '<span class="sel" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+  var SEL = '<span class="sel" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>';
   var ICO_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
   var reduce = window.matchMedia('(prefers-reduced-motion:reduce)');
@@ -23,7 +23,10 @@
   /* shared text */
   if (D.sample) $('sample').hidden = false;
   var partner = D.partner || {};
-  function partnerHTML() { return partner.logo ? '<img src="' + E(partner.logo) + '" alt="' + E(partner.name || '') + '">' : E(partner.name || ''); }
+  function partnerHTML(light) {
+    var src = light && partner.logoLight ? partner.logoLight : partner.logo;
+    return src ? '<img src="' + E(src) + '" alt="' + E(partner.name || '') + '">' : E(partner.name || '');
+  }
   $$('[data-event]').forEach(function (el) { el.textContent = D.event || ''; });
   $$('[data-partner]').forEach(function (el) { el.innerHTML = partnerHTML(); });
   $$('[data-partner-name]').forEach(function (el) { el.textContent = partner.name || ''; });
@@ -73,7 +76,31 @@
     return h;
   }
   function lockupHTML(colour) {
-    return '<span class="lockup"><img src="img/logo-' + (colour ? 'colour' : 'white') + '.png" alt="" width="130" height="120"><i class="sep"></i><span class="partner">' + partnerHTML() + '</span></span>';
+    return '<span class="lockup"><img src="img/logo-' + (colour ? 'colour' : 'white') + '.png" alt="" width="130" height="120"><i class="sep"></i><span class="partner">' + partnerHTML(colour) + '</span></span>';
+  }
+
+  /* Cyber Week «RingDial»: concentric rings with the alphabet, hex pairs and ticks around a bright centre (board colours) */
+  function ringDial() {
+    var R = 92, o = '', i, a, AB = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', HX = '0123456789ABCDEF';
+    for (i = 0; i < 26; i++) { a = i * 360 / 26; o += '<text x="100" y="' + (100 - R + 9) + '" transform="rotate(' + a.toFixed(1) + ' 100 100)">' + AB[i] + '</text>'; }
+    var mid = '';
+    for (i = 0; i < 16; i++) { a = i * 22.5; mid += '<text x="100" y="' + (100 - 62 + 8) + '" transform="rotate(' + a + ' 100 100)">' + HX[(i * 7) % 16] + HX[(i * 11 + 3) % 16] + '</text>'; }
+    var tk = '';
+    for (i = 0; i < 60; i++) tk += '<line x1="100" y1="' + (i % 5 ? 58 : 55) + '" x2="100" y2="61" transform="rotate(' + i * 6 + ' 100 100)"/>';
+    return '<svg class="ring" viewBox="0 0 200 200" aria-hidden="true" focusable="false">' +
+      '<circle cx="100" cy="100" r="97" class="r1"/><circle cx="100" cy="100" r="76" class="r1"/><circle cx="100" cy="100" r="50" class="r2"/>' +
+      '<g class="spin a">' + o + '</g><g class="spin b">' + mid + '</g><g class="tk">' + tk + '</g>' +
+      '<circle cx="100" cy="100" r="18" class="r3"/><circle cx="100" cy="100" r="6" class="core"/></svg>';
+  }
+  /* Cyber Week «HexColumn»: a fading wall of two-digit hex values with one highlighted cell, from a fixed seed */
+  function hexWall(seed) {
+    var s = seed * 9973 + 17, cells = '', i, r, c, v, hi = 4 + (seed % 5) * 4 + 2;
+    function rnd() { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; }
+    for (r = 0; r < 12; r++) for (c = 0; c < 5; c++) {
+      i = r * 5 + c; v = Math.floor(rnd() * 256).toString(16).toUpperCase(); if (v.length < 2) v = '0' + v;
+      cells += '<i' + (i === hi ? ' class="hi"' : '') + ' style="--f:' + (1 - Math.abs(r - 5.5) / 7).toFixed(2) + '">' + v + '</i>';
+    }
+    return '<div class="hx">' + cells + '</div><p class="hx-cap">0x' + (seed * 4093 % 65535).toString(16).toUpperCase() + ' · DUMP</p>';
   }
 
   (function build() {
@@ -86,16 +113,27 @@
       [[0, -320, 'h'], [0, 320, 'h'], [-500, 0, 'v'], [500, 0, 'v']].forEach(function (q) {
         h += '<i class="ps ' + q[2] + ' ' + t + '"' + reg('portal', z.start, z.start) + ' style="' + tf(q[0], q[1], z.start) + '"></i>';
       });
-      [[-500, -320, 'c'], [500, -320, 't'], [-500, 320, 'c'], [500, 320, 't']].forEach(function (q) {
+      [[-500, -320, 't'], [-500, 0, 't'], [-500, 320, 't'], [500, -320, 'c'], [500, 0, 'c'], [500, 320, 'c']] /* board: purple handles left, teal right */.forEach(function (q) {
         h += '<i class="ph ph-' + q[2] + '"' + reg('portal', z.start, z.start) + ' style="' + tf(q[0], q[1], z.start - 1) + '"></i>';
       });
-      h += '<div class="banner ' + t + '"' + reg('banner', z.start, z.start) + ' style="' + tf(0, -178, z.start - 2) + '">' +
-        '<span class="eyebrow-m">CAMP 0' + (zi + 1) + '</span><b><bdi>' + E(c.name) + '</bdi></b><span>' + E(meta) + '</span>' +
-        '<span class="keys" aria-hidden="true">' + c.subs.map(function (s) { return '<i>' + X.icon(s.icon) + '</i>'; }).join('') + '</span></div>';
+      var keys = '<span class="keys" aria-hidden="true">' + c.subs.map(function (s) { return '<img src="' + X.keySrc(s.icon, 't') + '" alt="">'; }).join('') + '</span>';
+      if (c.theme === 'tw') {
+        /* cyber hall gate (Cyber Week signatures in the board's Tuwaiq colours): the cipher wheel turns, a status strip, and the name decrypts */
+        h += '<div class="banner ' + t + '"' + reg('banner', z.start, z.start) + ' data-zone="' + zi + '" style="' + tf(0, -178, z.start - 2) + '">' + ringDial() +
+          '<div class="btxt"><span class="status"><i aria-hidden="true"></i>ENTERING · CAMP 0' + (zi + 1) + '</span><b><bdi data-dec="' + E(c.name) + '">' + E(c.name) + '</bdi></b><span>' + E(meta) + '</span>' + keys + '</div></div>';
+        /* hex walls on both sides, just past the gate */
+        [-1, 1].forEach(function (sd) {
+          h += '<div class="hexwall"' + reg('fog', z.start + 300, z.start + 300) + ' style="' + tf(sd * 470, -20, z.start + 300, ' rotateY(' + (sd < 0 ? 72 : -72) + 'deg)') + '">' + hexWall(zi * 7 + (sd + 2)) + '</div>';
+        });
+      } else {
+        h += '<div class="banner ' + t + '"' + reg('banner', z.start, z.start) + ' style="' + tf(0, -178, z.start - 2) + '">' + SEL +
+          '<span class="eyebrow-m">CAMP 0' + (zi + 1) + '</span><b><bdi>' + E(c.name) + '</bdi></b><span>' + E(meta) + '</span>' + keys +
+          '<span class="badge-sel bsel">' + z.projects.length + ' selected</span></div>';
+      }
     });
     h += '<div class="endwall"' + reg('end', total, total) + ' style="' + tf(0, 0, total) + '">' + lockupHTML(true) + '<p>' + SEL + 'شكرًا لزيارتكم</p></div>';
     P.forEach(function (p, i) {
-      h += '<figure class="art z-' + p.camp.theme + '"' + reg('fog', p.d - 160, p.d + 160) + ' style="' + tf(p.left ? -443 : 443, -34, p.d, ' rotateY(' + (p.left ? 72 : -72) + 'deg)') + '">' +
+      h += '<figure class="art ' + (p.left ? 'l' : 'r') + ' z-' + p.camp.theme + '"' + reg('fog', p.d - 160, p.d + 160) + ' style="' + tf(p.left ? -443 : 443, -34, p.d, ' rotateY(' + (p.left ? 72 : -72) + 'deg)') + '">' +
         '<button class="frame" type="button" data-i="' + i + '" aria-label="' + E(p.name + '، ' + p.team + '، ' + X.label(p)) + '. افتح البطاقة">' + SEL + X.poster(p) + '</button>' +
         '<figcaption class="plaque"><span class="num">' + two(p.id) + '</span><b>' + E(p.name) + '</b><small>' + E(p.team) + '</small></figcaption></figure>';
     });
@@ -114,7 +152,7 @@
   var SHELL = {
     lobby: { bg: '#0A1A1E', line: '#E8F0F1', op: .16, edge: .34, run: '#E8F0F1', runOp: .28, glow: '#E8F0F1', glowOp: .3 },
     cc: { bg: '#0C272C', line: '#358B9A', op: .5, edge: .95, run: '#E8F0F1', runOp: .45, glow: '#BFE3E8', glowOp: .42 },
-    tw: { bg: '#07050F', line: '#6A5BC0', op: .6, edge: 1, run: '#57E3D8', runOp: .8, glow: '#57E3D8', glowOp: .4 }
+    tw: { bg: '#170C3B', line: '#7159B8', op: .6, edge: 1, run: '#358B9A', runOp: .8, glow: '#358B9A', glowOp: .4 }
   };
   var themes = ['lobby'].concat(zones.map(function (z) { return z.camp.theme; }));
   var shellsEl = $('shells'), beyondEl = $('beyond'), SW = 0, SH = 0, OY = 0, cz = -1, shells = [], bys = [], gid = 0;
@@ -216,6 +254,10 @@
       if (op <= .005) v = false;
       if (v !== o.v) { o.v = v; o.el.style.visibility = v ? '' : 'hidden'; }
       if (v && Math.abs(op - o.o) > .01) { o.o = op; o.el.style.opacity = op >= .995 ? '' : op.toFixed(3); }
+      if (o.kind === 'banner') {
+        var lit = v && op > .6;
+        if (lit !== !!o.lit) { o.lit = lit; o.el.classList.toggle('lit', lit); if (o.dec === undefined) o.dec = o.el.querySelector('[data-dec]'); if (o.dec) decrypt(o.dec, lit); }
+      }
     }
     for (i = 0; i < P.length; i++) { v = Math.abs(P[i].d - cam - FOCUS); if (v < bd) { bd = v; best = i; } }
     if (best !== active) setActive(best);
@@ -227,6 +269,21 @@
     flag('intro', cam < 110);
     flag('atgate', g);
     if (!auto && (cam >= CAMMAX - 30) !== endOn) endShow(!endOn);
+  }
+  /* the cyber gate's name decrypts once it comes into view (Cyber Week «Decrypted Text»), and resets when it leaves */
+  var GLYPHS = 'ابتثجحخدسشصطعفقكلمنهوي0123456789ABCDEF';
+  function decrypt(el, on) {
+    var final = el.dataset.dec, chars = Array.from(final), t0 = 0;
+    cancelAnimationFrame(el._raf);
+    if (!on || reduce.matches) { el.textContent = final; return; }
+    function step(t) {
+      if (!t0) t0 = t;
+      var k = Math.min(1, (t - t0) / 1100), done = Math.floor(k * chars.length), out = '', i;
+      for (i = 0; i < chars.length; i++) out += i < done || chars[i] === ' ' ? chars[i] : GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+      el.textContent = out;
+      if (k < 1) el._raf = requestAnimationFrame(step);
+    }
+    el._raf = requestAnimationFrame(step);
   }
   function ease(k) { return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }
   function frame(t) {
@@ -291,7 +348,7 @@
     return r;
   })();
   var FXC = { lobby: { p: [[232, 240, 241]], d: [232, 240, 241] }, cc: { p: [[191, 227, 232]], d: [191, 227, 232] },
-    tw: { p: [[87, 227, 216], [163, 128, 255]], d: [185, 176, 224] } };
+    tw: { p: [[53, 139, 154], [163, 128, 255]], d: [185, 176, 224] } };
   var U0 = .16, U1 = 2.1, DZ0 = 200, DZ1 = 3600;
   function fxCount() { return Math.round((SW >= 1700 ? 34 : 26) * fx.q); }
   function fxSeed() {
@@ -344,6 +401,16 @@
       ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(hx, hy);
       ctx.strokeStyle = g; ctx.globalAlpha = .28; ctx.lineWidth = Math.min(14, 4 + p.u * 6) * d; ctx.stroke(); /* soft glow */
       ctx.globalAlpha = 1; ctx.lineWidth = Math.min(5, 1.8 + p.u * 2) * d; ctx.stroke();
+    }
+    /* scan: the tunnel's cross-section, lit, sweeping from the far end toward you */
+    fx.scan = (fx.scan || 0) + (.16 + boost * .5) * dt;
+    var sk = fx.scan % 1, sz = DZ1 - sk * (DZ1 - DZ0 - 300), q0 = th.p[0];
+    al = Math.min(1, sk / .15) * Math.min(1, (1 - sk) / .25) * .55;
+    if (al > .02) {
+      s = EYE / sz * KS;
+      var x0 = vx - 500 * s * d, x1 = vx + 500 * s * d, y0 = vy + (ky - 320) * s * d, y1 = vy + (ky + 320) * s * d;
+      ctx.strokeStyle = rgba(q0, al * .35); ctx.lineWidth = 10 * d; ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+      ctx.strokeStyle = rgba(q0, al); ctx.lineWidth = 2 * d; ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
     }
     ctx.restore();
   }
@@ -470,7 +537,7 @@
   function runProg(delay, dwell, theme) {
     prog.classList.remove('run'); void prog.offsetWidth;
     prog.style.setProperty('--delay', delay + 'ms'); prog.style.setProperty('--dwell', dwell + 'ms');
-    prog.style.setProperty('--prog', theme === 'tw' ? '#57E3D8' : '#358B9A');
+    prog.style.setProperty('--prog', theme === 'tw' ? '#358B9A' : '#358B9A');
     prog.classList.add('run');
   }
   function stopProg() { prog.classList.remove('run'); }
@@ -587,6 +654,16 @@
     }).join('') + '</ol></div>';
   }).join('');
   var rows = $$('button', $('idx'));
+  /* desktop: the hovered row's poster peeks beside it */
+  var peek = document.createElement('div'); peek.className = 'peek'; peek.setAttribute('aria-hidden', 'true');
+  $('idx').parentNode.appendChild(peek);
+  $('idx').addEventListener('pointerover', function (e) {
+    var b = e.target.closest('button'); if (!b || e.pointerType === 'touch') return;
+    var p = P[+b.dataset.id - 1], host = peek.parentNode.getBoundingClientRect(), r = b.getBoundingClientRect();
+    if (peek.dataset.id !== b.dataset.id) { peek.innerHTML = X.poster(p); peek.dataset.id = b.dataset.id; }
+    peek.style.top = Math.round(r.top - host.top + r.height / 2 - 120) + 'px'; peek.classList.add('on');
+  });
+  $('idx').addEventListener('pointerleave', function () { peek.classList.remove('on'); });
 
   function renderTabs() {
     var c = C[R.camp];
@@ -721,6 +798,7 @@
   /* title: «Ctrl + A» selects the words once on arrival; a click or Enter selects or clears them again */
   var h1 = $('title');
   $('selbadge').textContent = P.length + ' selected';
+  $('intro-count').textContent = P.length + ' selected';
   function selectTitle(v) { h1.classList.toggle('selected', v); }
   setTimeout(function () { selectTitle(true); }, reduce.matches ? 0 : 500);
   h1.addEventListener('click', function () { selectTitle(!h1.classList.contains('selected')); });

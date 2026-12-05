@@ -16,9 +16,6 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;700&amp;display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-view="room">
@@ -50,8 +47,10 @@
         <div class="scene" id="scene"><div class="hall" id="hall"></div></div>
         <nav class="zones pill-bg" id="zones" aria-label="المعسكرات"></nav>
         <div class="intro-ui">
+          <div class="trio" aria-hidden="true"><span class="sel" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><img src="img/keys/trio-cc.webp" alt="" width="853" height="284"></div>
+          <p class="trio-badge"><span class="badge-sel" id="intro-count"></span></p>
           <p class="eyebrow" data-event></p>
-          <h1 class="mega"><span class="sel" aria-hidden="true"><i></i><i></i><i></i><i></i></span>معرض المشاريع</h1>
+          <h1 class="mega">معرض المشاريع</h1>
           <p class="hint pill-bg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>مرّر للأسفل لتمشي في الممر</p>
         </div>
         <div class="cap" aria-live="polite">
@@ -65,7 +64,7 @@
         <div class="spot" id="spot" hidden></div>
         <div class="endscreen" id="end" aria-hidden="true">
           <span class="lockup"><img src="img/logo-white.png" alt="نادي الحاسبات" width="141" height="130"><i class="sep" aria-hidden="true"></i><span class="partner" data-partner></span></span>
-          <p class="end-thanks"><span class="sel" aria-hidden="true"><i></i><i></i><i></i><i></i></span>شكرًا لزيارتكم</p>
+          <p class="end-thanks"><span class="sel" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>شكرًا لزيارتكم</p>
           <p class="end-sub"><span data-event></span> · معرض المشاريع</p>
           <a class="btn ghost end-again" href="#corridor" id="again">ارجع لبداية الممر</a>
           <span class="end-band" aria-hidden="true"><i></i><i></i></span>
