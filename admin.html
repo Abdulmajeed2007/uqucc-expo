@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#05040B">
+<title>لوحة الإدارة · معرض المشاريع</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script>
+/* gate: no session -> login; theme/density/motion applied before first paint */
+(function(){try{
+  if(!sessionStorage.getItem('expo.admin.sess')||!localStorage.getItem('expo.admin.cred')){location.replace('login.html');return;}
+  var d=document.documentElement,g=function(k,v){return localStorage.getItem('expo.admin.'+k)||v;},t=g('theme','system');
+  if(t==='system')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+  d.setAttribute('data-theme',t);d.setAttribute('data-density',g('density','comfortable'));d.setAttribute('data-motion',g('motion','full'));
+}catch(e){}})();
+</script>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin">
+<a class="skip" href="#main">انتقل إلى المحتوى</a>
+
+<header class="top" id="top">
+  <div class="top-in">
+    <a class="brand" href="#overview" aria-label="لوحة الإدارة، النظرة العامة">
+      <span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="brand-t"><strong>لوحة الإدارة</strong><span class="mono">EXPO / ADMIN</span></span>
+    </a>
+    <span class="chip" id="chip" data-state="saved" role="status" aria-live="polite" title=""><i class="dot" aria-hidden="true"></i><span id="chipT">محفوظ</span></span>
+    <div class="top-quick">
+      <button type="button" class="btn ico-only" data-act="undo" id="btnUndo" aria-label="تراجع (Ctrl+Z)" title="تراجع (Ctrl+Z)"><span data-i="undo"></span></button>
+      <button type="button" class="btn ico-only" data-act="redo" id="btnRedo" aria-label="إعادة (Ctrl+Shift+Z)" title="إعادة (Ctrl+Shift+Z)"><span data-i="redo"></span></button>
+    </div>
+    <button type="button" class="btn ico-only menu-btn" id="menuBtn" aria-expanded="false" aria-controls="tbActions" aria-label="القائمة"><span data-i="menu"></span></button>
+    <div class="tb-actions" id="tbActions">
+      <a class="btn" href="index.html#room" target="_blank" rel="noopener"><span data-i="ext"></span>عرض الموقع</a>
+      <button type="button" class="btn primary" data-act="export-js"><span data-i="download"></span>تصدير data.js</button>
+      <button type="button" class="btn" data-act="signout"><span data-i="logout"></span>خروج</button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="nav" id="nav" aria-label="أقسام اللوحة">
+    <a href="#overview" data-view="overview"><span data-i="home"></span><span class="nl">نظرة عامة</span></a>
+    <a href="#projects" data-view="projects"><span data-i="grid"></span><span class="nl">المشاريع</span><b class="nb num" id="navCount">0</b></a>
+    <a href="#camps" data-view="camps"><span data-i="folder"></span><span class="nl">المعسكرات</span></a>
+    <a href="#settings" data-view="settings"><span data-i="cog"></span><span class="nl">الإعدادات</span></a>
+  </nav>
+
+  <main id="main" class="main">
+
+    <section class="view" id="v-overview" data-view="overview" aria-labelledby="h-overview">
+      <header class="vh" data-ghost="OVERVIEW"><p class="mono kicker">01 / OVERVIEW</p><h1 id="h-overview" tabindex="-1">نظرة عامة</h1></header>
+      <div class="banner" role="note"><span class="bl mono">INFO</span><span data-i="info"></span><p>تحفظ اللوحة تعديلاتك <strong>في هذا المتصفح فقط</strong> وتظهر على الموقع فورًا هنا. لنشرها للجميع اضغط <strong>«تصدير data.js»</strong> واستبدل به ملف <span class="mono">data.js</span> في المشروع ثم ارفعه.</p></div>
+      <div class="stats" id="stats" aria-label="إحصائيات المعرض"></div>
+      <div class="two">
+        <section class="panel" aria-labelledby="h-win"><i class="tk tl" aria-hidden="true"></i><i class="tk br" aria-hidden="true"></i>
+          <h2 id="h-win" class="ph">الفائزون في كل معسكر <span class="mono">WINNERS / CAMP</span></h2><div id="winners" class="winners"></div></section>
+        <section class="panel" aria-labelledby="h-dist"><i class="tk tl" aria-hidden="true"></i><i class="tk br" aria-hidden="true"></i>
+          <h2 id="h-dist" class="ph">توزيع المشاريع <span class="mono">BY SUB-CAMP</span></h2><ul class="dist" id="dist"></ul></section>
+      </div>
+      <section class="term" aria-labelledby="h-log">
+        <h2 id="h-log" class="term-bar"><button type="button" class="term-t" id="logTgl" aria-expanded="false" aria-controls="logBody"><span class="tl" aria-hidden="true"><i></i><i></i><i></i></span><span class="mono">expo --activity</span><span class="lc num" id="logCount">0</span><span class="chev" data-i="chev" aria-hidden="true"></span></button><button type="button" class="link-btn" data-act="clear-log">مسح</button></h2>
+        <div id="logBody" hidden><ol class="log" id="log" aria-label="سجل النشاط" tabindex="0"></ol></div>
+      </section>
+    </section>
+
+    <section class="view" id="v-projects" data-view="projects" aria-labelledby="h-projects" hidden>
+      <header class="vh vh-row" data-ghost="PROJECTS">
+        <div><p class="mono kicker">02 / PROJECTS</p><h1 id="h-projects" tabindex="-1">المشاريع</h1></div>
+        <button type="button" class="btn primary" data-act="add"><span data-i="plus"></span>مشروع جديد</button>
+      </header>
+      <div class="tools" role="search" aria-label="بحث وتصفية المشاريع">
+        <label class="fld search"><span class="fl">بحث</span><span class="si" data-i="search"></span><input type="search" id="q" placeholder="الاسم أو الفريق أو الوصف…" autocomplete="off" spellcheck="false"></label>
+        <label class="fld"><span class="fl">المعسكر</span><select id="fCamp"></select></label>
+        <label class="fld"><span class="fl">المعسكر الفرعي</span><select id="fSub"></select></label>
+        <label class="fld"><span class="fl">النوع</span><select id="fKind"><option value="">الكل</option><option value="team">فريق</option><option value="solo">فردي</option></select></label>
+        <label class="tgl"><input type="checkbox" id="fWin"><span class="tk2" aria-hidden="true"></span><span>الفائزون فقط</span></label>
+        <div class="seg" role="group" aria-label="طريقة العرض">
+          <button type="button" data-mode="list" aria-pressed="true" aria-label="عرض قائمة"><span data-i="list"></span><span class="sr-sm">قائمة</span></button>
+          <button type="button" data-mode="grid" aria-pressed="false" aria-label="عرض بطاقات"><span data-i="grid"></span><span class="sr-sm">بطاقات</span></button>
+        </div>
+      </div>
+      <div class="selbar" id="selbar">
+        <label class="chk all"><input type="checkbox" id="selAll"><span class="box" aria-hidden="true"></span><span>حدّد الكل</span><kbd class="mono">Ctrl+A</kbd></label>
+        <span class="count" id="count" aria-live="polite"></span>
+        <span class="badge-sel mono" id="selBadge" hidden></span>
+        <div class="bulk" id="bulk" hidden role="group" aria-label="إجراءات على المحدّد">
+          <label class="fld sm"><span class="sr">ترتيب الفائز للمحدّد</span><select id="bWin"><option value="">ترتيب الفائز…</option><option value="0">بدون ترتيب</option><option value="1">المركز 1</option><option value="2">المركز 2</option><option value="3">المركز 3</option></select></label>
+          <label class="fld sm"><span class="sr">نقل المحدّد إلى معسكر فرعي</span><select id="bMove"></select></label>
+          <button type="button" class="btn danger" data-act="bulk-delete"><span data-i="trash"></span>حذف</button>
+          <button type="button" class="btn" data-act="sel-clear"><span data-i="x"></span>إلغاء التحديد</button>
+        </div>
+      </div>
+      <div class="plist-wrap"><ul class="plist" id="plist" aria-label="قائمة المشاريع"></ul></div>
+    </section>
+
+    <section class="view" id="v-camps" data-view="camps" aria-labelledby="h-camps" hidden>
+      <header class="vh vh-row" data-ghost="CAMPS">
+        <div><p class="mono kicker">03 / CAMPS</p><h1 id="h-camps" tabindex="-1">المعسكرات</h1><p class="lead">أنشئ معسكراتك بنفسك: الاسم والاختصار والمعرّف واللون والأيقونة والترتيب، ثم معسكراتها الفرعية.</p></div>
+        <button type="button" class="btn primary" data-act="camp-add"><span data-i="plus"></span>معسكر جديد</button>
+      </header>
+      <div class="camps" id="camps"></div>
+    </section>
+
+    <section class="view" id="v-settings" data-view="settings" aria-labelledby="h-settings" hidden>
+      <header class="vh" data-ghost="SETTINGS"><p class="mono kicker">04 / SETTINGS</p><h1 id="h-settings" tabindex="-1">الإعدادات</h1></header>
+      <div class="sgrid">
+        <section class="panel" aria-labelledby="s-look"><h2 class="ph" id="s-look">المظهر <span class="mono">APPEARANCE</span></h2>
+          <div class="fld"><span class="fl" id="l-theme">سمة اللوحة</span>
+            <div class="seg wide3" role="radiogroup" aria-labelledby="l-theme" id="segTheme">
+              <label><input type="radio" name="theme" value="light"><span data-i="sun"></span><span>فاتح</span></label>
+              <label><input type="radio" name="theme" value="dark"><span data-i="moon"></span><span>داكن</span></label>
+              <label><input type="radio" name="theme" value="system"><span data-i="auto"></span><span>تلقائي</span></label>
+            </div></div>
+          <div class="fld"><span class="fl" id="l-dens">كثافة العرض</span>
+            <div class="seg wide3 two" role="radiogroup" aria-labelledby="l-dens" id="segDens">
+              <label><input type="radio" name="dens" value="comfortable"><span>مريح</span></label>
+              <label><input type="radio" name="dens" value="compact"><span>مدمج</span></label>
+            </div></div>
+          <label class="tgl big"><input type="checkbox" id="sMotion"><span class="tk2" aria-hidden="true"></span><span><strong>تقليل الحركة</strong><small class="hint">يوقف حركات الدخول والانتقال في اللوحة.</small></span></label>
+        </section>
+        <form class="panel" id="setForm" novalidate aria-labelledby="s-ev"><h2 class="ph" id="s-ev">الفعالية والموقع <span class="mono">EVENT</span></h2>
+          <label class="fld"><span class="fl">اسم الفعالية</span><input type="text" id="sEvent" maxlength="80" autocomplete="off"></label>
+          <label class="fld"><span class="fl">رابط الموقع (siteUrl)</span><input type="url" id="sSite" dir="ltr" placeholder="https://example.com/" autocomplete="off" aria-describedby="sSiteH sSiteE"><small id="sSiteH" class="hint">تُوجّه رموز QR إليه. اتركه فارغًا ليُستخدم عنوان الصفحة نفسها بعد النشر.</small><small class="err" id="sSiteE" role="alert"></small></label>
+          <label class="tgl big"><input type="checkbox" id="sSample"><span class="tk2" aria-hidden="true"></span><span><strong>بيانات تجريبية</strong><small class="hint">تُظهر شارة «بيانات تجريبية» في الموقع. أطفئها عند إدخال مشاريعكم.</small></span></label>
+        </form>
+        <form class="panel" id="pwForm" novalidate aria-labelledby="s-acc"><h2 class="ph" id="s-acc">الحساب <span class="mono">ACCOUNT</span></h2>
+          <p class="who">مسجّل الدخول باسم <strong class="mono" id="whoami"></strong></p>
+          <label class="fld"><span class="fl">كلمة المرور الحالية</span><input type="password" id="pwOld" dir="ltr" autocomplete="current-password"></label>
+          <label class="fld"><span class="fl">كلمة المرور الجديدة (6 أحرف على الأقل)</span><input type="password" id="pwNew" dir="ltr" autocomplete="new-password"></label>
+          <label class="fld"><span class="fl">تأكيد كلمة المرور الجديدة</span><input type="password" id="pwNew2" dir="ltr" autocomplete="new-password"></label>
+          <small class="err" id="pwErr" role="alert"></small>
+          <div class="btns"><button type="submit" class="btn primary">تغيير كلمة المرور</button><button type="button" class="btn" data-act="signout"><span data-i="logout"></span>تسجيل الخروج</button></div>
+          <p class="hint">حماية من جهة المتصفح فقط: تحجب واجهة اللوحة هنا، ولا تحمي ملف data.js المنشور.</p>
+        </form>
+        <section class="panel danger-zone" aria-labelledby="s-data"><h2 class="ph" id="s-data">البيانات <span class="mono">DATA</span></h2>
+          <p class="hint">التعديلات محفوظة في هذا المتصفح فقط. للنشر للجميع صدّر data.js واستبدل به الملف في المشروع.</p>
+          <div class="btns">
+            <button type="button" class="btn" data-act="export-js"><span data-i="download"></span>تصدير data.js</button>
+            <button type="button" class="btn" data-act="export-json"><span data-i="download"></span>تصدير JSON</button>
+            <button type="button" class="btn" data-act="import"><span data-i="upload"></span>استيراد JSON</button>
+          </div>
+          <div class="dz"><div><strong>إعادة التعيين للافتراضي</strong><p class="hint">يحذف كل تعديلاتك في هذا المتصفح ويعيد بيانات data.js الأصلية. يمكن التراجع عنه.</p></div>
+            <button type="button" class="btn danger" data-act="reset"><span data-i="reset"></span>إعادة التعيين</button></div>
+          <input type="file" id="fileIn" accept=".json,.js,application/json" hidden>
+        </section>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- مشروع: إضافة / تعديل -->
+<dialog id="dlg" class="dlg" aria-labelledby="dlgTitle">
+  <form id="pf" novalidate autocomplete="off">
+    <header class="dlg-h"><div><p class="mono kicker" id="dlgKick">PROJECT</p><h2 id="dlgTitle"></h2></div><button type="button" class="btn ico-only" data-act="dlg-close" aria-label="إغلاق"><span data-i="x"></span></button></header>
+    <div class="dlg-b">
+      <div class="fields">
+        <label class="fld"><span class="fl">اسم المشروع <b class="req" aria-hidden="true">*</b></span><input type="text" id="fName" maxlength="60" required aria-describedby="eName"><small class="err" id="eName" role="alert"></small></label>
+        <fieldset class="fld"><legend class="fl">النوع</legend>
+          <div class="seg wide3 two" id="fKindSeg" role="radiogroup" aria-label="نوع المشروع">
+            <label><input type="radio" name="kind" value="team" checked><span data-i="users"></span><span>فريق</span></label>
+            <label><input type="radio" name="kind" value="solo"><span data-i="user"></span><span>فردي</span></label>
+          </div></fieldset>
+        <label class="fld"><span class="fl"><span id="lTeam">اسم الفريق</span> <b class="req" aria-hidden="true">*</b></span><input type="text" id="fTeam" maxlength="60" required aria-describedby="eTeam"><small class="err" id="eTeam" role="alert"></small></label>
+        <div class="row2">
+          <label class="fld"><span class="fl">المعسكر</span><select id="fCampSel"></select></label>
+          <label class="fld"><span class="fl">المعسكر الفرعي</span><select id="fSubSel" aria-describedby="eSub"></select><small class="err" id="eSub" role="alert"></small></label>
+        </div>
+        <label class="fld"><span class="fl">رابط المشروع</span><input type="url" id="fLink" dir="ltr" placeholder="https://" aria-describedby="eLink"><small class="err" id="eLink" role="alert"></small></label>
+        <label class="fld"><span class="fl">الوصف <span class="cnt mono" id="descCnt">0/140</span></span><input type="text" id="fDesc" maxlength="140" aria-describedby="eDesc"><small class="err" id="eDesc" role="alert"></small></label>
+        <label class="fld"><span class="fl">مسار الصورة (اختياري)</span><input type="text" id="fImg" dir="ltr" placeholder="img/nabd.png" aria-describedby="eImg"><small class="err" id="eImg" role="alert"></small></label>
+        <fieldset class="fld"><legend class="fl">ترتيب الفائز في المعسكر</legend>
+          <div class="seg wide" id="fWinner" role="radiogroup" aria-label="ترتيب الفائز">
+            <label><input type="radio" name="win" value="0" checked><span>بدون</span></label>
+            <label><input type="radio" name="win" value="1"><span>الأول</span></label>
+            <label><input type="radio" name="win" value="2"><span>الثاني</span></label>
+            <label><input type="radio" name="win" value="3"><span>الثالث</span></label>
+          </div><small class="hint" id="winHint"></small></fieldset>
+      </div>
+      <aside class="prev" aria-label="معاينة الملصق"><p class="mono kicker">LIVE PREVIEW</p><div class="pv" id="prevBox" aria-hidden="true"></div></aside>
+    </div>
+    <footer class="dlg-f"><span class="hint kb">Enter للحفظ · Esc للإغلاق</span><button type="button" class="btn" data-act="dlg-close">إلغاء</button><button type="submit" class="btn primary" id="dlgSave">حفظ</button></footer>
+  </form>
+</dialog>
+
+<!-- معاينة مشروع -->
+<dialog id="pvd" class="dlg" aria-labelledby="pvdT">
+  <div class="dlg-h"><div><p class="mono kicker" id="pvdK">PREVIEW</p><h2 id="pvdT"></h2></div><button type="button" class="btn ico-only" data-act="pvd-close" aria-label="إغلاق"><span data-i="x"></span></button></div>
+  <div class="dlg-b" id="pvdB"></div>
+  <div class="dlg-f"><button type="button" class="btn" data-act="pvd-close">إغلاق</button><a class="btn" id="pvdOpen" target="_blank" rel="noopener" hidden><span data-i="ext"></span>فتح الرابط</a><button type="button" class="btn primary" id="pvdEdit"><span data-i="edit"></span>تعديل</button></div>
+</dialog>
+
+<!-- اختيار أيقونة -->
+<dialog id="ipk" class="dlg" aria-labelledby="ipkT">
+  <div class="dlg-h"><div><p class="mono kicker">ICON</p><h2 id="ipkT">اختيار أيقونة</h2></div><button type="button" class="btn ico-only" data-act="ipk-close" aria-label="إغلاق"><span data-i="x"></span></button></div>
+  <div class="dlg-b one">
+    <label class="fld search"><span class="fl">بحث في المكتبة</span><span class="si" data-i="search"></span><input type="search" id="ipkQ" placeholder="مثل: shield أو درع" autocomplete="off"></label>
+    <div class="igrid" id="ipkGrid" role="radiogroup" aria-label="مكتبة الأيقونات"></div>
+    <div class="custom">
+      <p class="fl">أيقونتك الخاصة</p>
+      <div class="custom-row">
+        <button type="button" class="btn" id="ipkUp"><span data-i="upload"></span>رفع SVG أو PNG</button>
+        <input type="file" id="ipkFile" accept="image/svg+xml,image/png,image/jpeg,image/webp" hidden>
+        <label class="fld grow"><span class="sr">أو إيموجي / حرف أو حرفان</span><input type="text" id="ipkTx" maxlength="4" placeholder="أو إيموجي / حرفان" autocomplete="off"></label>
+        <button type="button" class="btn" id="ipkUse">استخدم</button>
+      </div>
+      <small class="err" id="ipkErr" role="alert"></small>
+      <p class="hint">تُحفظ الصورة داخل البيانات (PNG يُصغَّر إلى 64px، وSVG حتى 100KB).</p>
+    </div>
+  </div>
+  <div class="dlg-f"><button type="button" class="btn" data-act="ipk-close">إلغاء</button></div>
+</dialog>
+
+<!-- حذف معسكر -->
+<dialog id="dcamp" class="dlg sm" aria-labelledby="dcT">
+  <form id="dcF" method="dialog">
+    <div class="dlg-h"><div><p class="mono kicker">DELETE CAMP</p><h2 id="dcT"></h2></div></div>
+    <div class="dlg-b one"><p id="dcB"></p>
+      <fieldset class="fld" id="dcOpts"><legend class="sr">ماذا نفعل بمشاريع المعسكر؟</legend>
+        <label class="opt"><input type="radio" name="dcm" value="move" checked><span>نقل المشاريع إلى معسكر فرعي آخر</span></label>
+        <label class="fld"><span class="sr">الوجهة</span><select id="dcTo"></select></label>
+        <label class="opt"><input type="radio" name="dcm" value="del"><span>حذف المشاريع معه</span></label>
+      </fieldset></div>
+    <div class="dlg-f"><button type="button" class="btn" id="dcNo">إلغاء</button><button type="button" class="btn danger solid" id="dcYes">حذف المعسكر</button></div>
+  </form>
+</dialog>
+
+<!-- تأكيد -->
+<dialog id="cfm" class="dlg sm" aria-labelledby="cfmT" aria-describedby="cfmB">
+  <form method="dialog" id="cfmF">
+    <div class="dlg-h"><h2 id="cfmT"></h2></div>
+    <div class="dlg-b one"><p id="cfmB"></p></div>
+    <div class="dlg-f"><button type="button" class="btn" id="cfmNo">إلغاء</button><button type="button" class="btn primary" id="cfmYes">تأكيد</button></div>
+  </form>
+</dialog>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
+
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="qr.js"></script>
+<script src="poster.js"></script>
+<script src="auth.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

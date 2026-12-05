@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>تسجيل الدخول · لوحة إدارة المعرض</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script>(function(){try{var t=localStorage.getItem('expo.admin.theme')||'system';if(t==='system')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<link rel="stylesheet" href="login.css">
+</head>
+<body class="login">
+<main class="lg">
+  <p class="ghost" aria-hidden="true">LOGIN</p>
+  <section class="card" aria-labelledby="ttl">
+    <i class="tk a" aria-hidden="true"></i><i class="tk b" aria-hidden="true"></i>
+    <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mono" id="path">expo --admin</span></div>
+    <form id="f" novalidate autocomplete="on">
+      <header class="hd">
+        <p class="mono kick" id="kick">SIGN IN</p>
+        <h1 id="ttl">تسجيل الدخول</h1>
+        <p class="sub" id="sub">أدخل بيانات حساب لوحة الإدارة.</p>
+      </header>
+      <label class="fld"><span class="fl">اسم المستخدم</span><input id="u" type="text" name="username" autocomplete="username" dir="ltr" required spellcheck="false" autocapitalize="off"></label>
+      <label class="fld"><span class="fl">كلمة المرور</span>
+        <span class="pw"><input id="p" type="password" name="password" autocomplete="current-password" dir="ltr" required aria-describedby="hp"><button type="button" id="eye" class="eye" aria-label="إظهار كلمة المرور" aria-pressed="false">إظهار</button></span>
+        <small class="hint" id="hp" hidden>6 أحرف على الأقل.</small></label>
+      <label class="fld" id="c2w" hidden><span class="fl">تأكيد كلمة المرور</span><input id="c2" type="password" autocomplete="new-password" dir="ltr"></label>
+      <p class="err" id="err" role="alert" aria-live="assertive"></p>
+      <button type="submit" class="btn primary" id="go">دخول</button>
+    </form>
+    <p class="note"><b class="mono">NOTE</b> حماية من جهة المتصفح فقط: تحجب واجهة اللوحة في هذا المتصفح، ولا تحمي ملف data.js المنشور ولا الموقع. لا تعتمد عليها لحفظ أسرار.</p>
+  </section>
+</main>
+<script src="auth.js"></script>
+<script src="login.js"></script>
+</body>
+</html>

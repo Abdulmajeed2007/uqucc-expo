@@ -40,7 +40,7 @@
       (s.projects || []).forEach(function (p, pi) {
         if (!p || !String(p.name || '').trim()) return;
         projects.push({
-          name: String(p.name).trim(), team: String(p.team || '').trim(), link: String(p.link || '').trim(), desc: String(p.desc || '').trim(), img: p.img || '',
+          name: String(p.name).trim(), team: String(p.team || '').trim(), link: String(p.link || '').trim(), desc: String(p.desc || '').trim(), img: p.img || '', winner: Math.max(0, Math.min(3, parseInt(p.winner, 10) || 0)), solo: p.kind === 'solo',
           camp: camp, sub: si, subLabel: s.name, icon: s.icon || ''
         });
       });

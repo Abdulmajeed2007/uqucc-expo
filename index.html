@@ -22,7 +22,21 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&amp;display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
-<body data-view="room">
+<body data-view="room" class="booting">
+
+<div class="boot" id="boot" role="status" aria-live="polite" aria-label="جارٍ تحميل المعرض">
+  <div class="boot-hex" id="boot-hex" aria-hidden="true"></div>
+  <div class="boot-term" dir="ltr">
+    <span class="sel" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    <div class="boot-bar"><i></i><i></i><i></i><span>ctrl-a · boot sequence</span><b id="boot-pc">0%</b></div>
+    <div class="boot-body" id="boot-b"></div>
+    <div class="boot-prog"><code id="boot-bar">[░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░]</code></div>
+    <p class="boot-foot"><span id="boot-st">INITIALISING</span><button type="button" id="boot-skip">skip ⏎</button></p>
+  </div>
+  <div class="boot-hex r" id="boot-hex2" aria-hidden="true"></div>
+</div>
+<script>try{if(sessionStorage.getItem('expo.boot')||/^#(projector|pd)/.test(location.hash)){document.getElementById('boot').remove();document.body.classList.remove('booting')}}catch(e){}</script>
+<noscript><style>.boot{display:none!important}body.booting{overflow:auto!important}</style></noscript>
 
 
 
@@ -48,13 +62,23 @@
         <div class="shells" id="shells"></div>
         <div class="beyond" id="beyond"></div>
         <canvas class="fx" id="fx" aria-hidden="true"></canvas>
+        <div class="void" aria-hidden="true"></div>
+        <div class="hud" aria-hidden="true">
+          <span class="hud-c tl"><i></i>ALT // VOID LINK</span>
+          <span class="hud-c tr">DEPTH <b id="hud-d">0000</b> M</span>
+          <span class="hud-c bl" id="hud-z">LOBBY</span>
+          <span class="hud-c br">SYNC <b id="hud-s">060</b>%</span>
+          <i class="hud-rule"><b id="hud-p"></b></i>
+        </div>
         <div class="scene" id="scene"><div class="hall" id="hall"></div></div>
         <nav class="zones pill-bg" id="zones" aria-label="المعسكرات"></nav>
         <div class="intro-ui">
           <div class="trio" aria-hidden="true"><span class="sel" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><img src="img/keys/trio-cc.webp" alt="" width="853" height="284"></div>
           <p class="trio-badge"><span class="badge-sel" id="intro-count"></span></p>
+          <p class="status void-status"><i></i>ALT + CTRL + A · NEURAL LINK OPEN</p>
           <p class="eyebrow" data-event></p>
-          <h1 class="mega">معرض المشاريع</h1>
+          <h1 class="mega" data-t="معرض المشاريع">معرض المشاريع</h1>
+          <p class="museum-sub" id="msub"><b>ممر الفائزين</b><i aria-hidden="true">·</i><span>بقية المشاريع في <a href="#room">الغرفة</a></span></p>
           <p class="hint pill-bg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>مرّر للأسفل لتمشي في الممر</p>
         </div>
         <div class="cap" aria-live="polite">
@@ -67,6 +91,7 @@
         <aside class="cqr" aria-label="رمز الدخول من الجوال"><div class="cqr-code" id="cqr"></div><p>كل المشاريع في جوالك</p></aside>
         <div class="spot" id="spot" hidden></div>
         <div class="endscreen" id="end" aria-hidden="true">
+          <canvas class="endfx" id="endfx" aria-hidden="true"></canvas>
           <span class="lockup"><img src="img/logo-white.png" alt="نادي الحاسبات" width="141" height="130"><i class="sep" aria-hidden="true"></i><span class="partner" data-partner></span></span>
           <p class="end-thanks"><span class="sel" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>شكرًا لزيارتكم</p>
           <p class="end-sub"><span data-event></span> · معرض المشاريع</p>
@@ -82,45 +107,62 @@
   <!-- الغرفة -->
   <section class="view room t-cc" id="v-room">
     <div class="wrap">
-      <div class="hero">
+      <header class="hero">
+        <canvas class="amb" id="amb" aria-hidden="true"></canvas>
         <div class="words">
           <p class="eyebrow" data-event></p>
-          <h1 id="title" tabindex="0"><span class="hl">معرض المشاريع</span></h1>
+          <p class="status room-status" id="rstatus" aria-hidden="true"><i></i><span id="rstatus-t"></span></p>
+          <h1 id="title" tabindex="0"><span class="hl">معرض المشاريع<i class="caret" aria-hidden="true"></i></span></h1>
           <p class="selrow" aria-hidden="true"><span class="selbadge" id="selbadge"></span></p>
           <p class="lead" id="lead"></p>
-          <div class="tabs" id="tabs" role="tablist" aria-label="المعسكرات"></div>
-          <div class="subs" id="subs" role="group" aria-label="المعسكرات الفرعية"></div>
         </div>
-
-        <div class="info" id="info" aria-live="polite">
-          <p class="count num"><b id="i-now">01</b> / <span id="i-all">01</span></p>
-          <h2 id="i-name"></h2>
-          <p class="desc" id="i-desc" hidden></p>
-          <dl><dt>الفريق</dt><dd id="i-by"></dd><dt>المعسكر</dt><dd><bdi id="i-camp"></bdi></dd><dt>ضمن</dt><dd><bdi id="i-in"></bdi></dd></dl>
-          <div class="acts">
-            <button class="btn ghost" id="qr-btn" type="button" aria-expanded="false" aria-controls="qrp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>رمز QR للمشروع</button>
-            <a class="btn" id="i-link" href="#" hidden>افتح المشروع<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14L21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>
-          </div>
-          <div class="qrp" id="qrp" hidden><div class="qrp-code" id="qrp-code"></div><p id="qrp-txt">امسح الرمز لتفتح المشروع في جوال ثاني<small id="qrp-url"></small></p></div>
+        <div class="stats-col">
+          <div class="hk" aria-hidden="true"><img src="img/keys/trio-cc.webp" alt="" width="853" height="284"></div>
+          <div class="stats" id="stats"></div>
         </div>
+      </header>
 
-        <div class="rstage" id="rstage" role="group" aria-label="بطاقات المشاريع" tabindex="-1">
-          <div class="deck" id="cards"></div>
-          <p class="empty" id="empty" hidden>لا توجد مشاريع في هذا المعسكر بعد.</p>
-          <div class="ctl" id="ctl">
-            <button class="round" id="prev" type="button" aria-label="المشروع السابق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-            <div class="dots" id="dots"></div>
-            <button class="round" id="next" type="button" aria-label="المشروع التالي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-          </div>
+      <div class="ticker" aria-hidden="true"><div class="tk" id="tk"></div></div>
+
+      <div class="toolbar" id="toolbar">
+        <div class="tabs" id="tabs" role="tablist" aria-label="المعسكرات"></div>
+        <div class="tb-end">
+          <span class="selbadge gcount" id="gcount" aria-live="polite"></span>
+          <button class="selall" id="selall" type="button" aria-pressed="false"><span class="keys" aria-hidden="true"><span class="k k1">Ctrl</span><span class="kp">+</span><span class="k k2">A</span></span><span class="selall-t" id="selall-t">حدّد الكل</span></button>
         </div>
       </div>
+      <div class="subs" id="subs" role="group" aria-label="المعسكرات الفرعية"></div>
+
+      <label class="find"><span class="find-l" aria-hidden="true">/</span><span class="find-g" id="ghost" aria-hidden="true"></span><input id="q" type="search" autocomplete="off" spellcheck="false" aria-label="ابحث عن مشروع أو فريق"><kbd aria-hidden="true">Tab</kbd></label>
+
+      <div class="term" id="term" aria-hidden="true">
+        <div class="term-main">
+          <div class="term-bar"><i></i><i></i><i></i><span>agent · build gallery</span><b id="term-n">0/0</b></div>
+          <div class="term-body" id="term-b"></div>
+          <div class="series" id="series"></div>
+        </div>
+        <div class="term-hex" id="term-hex"></div>
+      </div>
+
+      <section class="gallery" id="gallery" aria-label="مشاريع المعسكر">
+        <div class="cols" id="cols"></div>
+        <p class="empty" id="empty" hidden>لا توجد مشاريع في هذا المعسكر بعد.</p>
+      </section>
 
       <section class="index" aria-labelledby="idx-h">
         <h2 id="idx-h">كل المشاريع</h2>
         <div id="idx"></div>
       </section>
 
-      <footer><span>نادي الحاسبات × <span data-partner-name></span></span><a href="https://x.com/uqucc"><bdi class="num">@uqucc</bdi></a></footer>
+      <section class="closing" aria-label="ختام">
+        <div class="hk hk-end" aria-hidden="true"><img src="img/keys/trio-cc.webp" alt="" width="853" height="284"></div>
+        <span class="lockup"><img src="img/logo-white.png" alt="نادي الحاسبات" width="141" height="130"><i class="sep" aria-hidden="true"></i><span class="partner" data-partner></span></span>
+        <p class="end-thanks"><span class="sel" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>شكرًا لزيارتكم</p>
+        <p class="end-sub"><span data-event></span> · معرض المشاريع</p>
+        <a class="btn ghost" href="#room" id="to-top">ارجع للأعلى</a>
+      </section>
+
+      <footer><span>نادي الحاسبات × <span data-partner-name></span></span><a href="https://x.com/uqucc"><bdi class="num">@uqucc</bdi></a><a class="adm-link" href="admin.html">لوحة الإدارة</a></footer>
     </div>
   </section>
 </main>
@@ -130,6 +172,7 @@
 </dialog>
 
 <script src="data.js"></script>
+<script src="store.js"></script>
 <script src="qr.js"></script>
 <script src="poster.js"></script>
 <script src="app.js"></script>
