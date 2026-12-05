@@ -3,12 +3,12 @@
   'use strict';
   var D = window.EXPO_DATA;
 
-  /* Posters follow the identity board «التحديد الكامل»: each sub-camp is a keycap (real renders cut from the board,
-     img/keys/<icon>-<t|p>.webp). The Computer Club hall is the teal theme with teal keys; the cyber hall is the
-     Tuwaiq theme (purple ground) with the partner's teal keys, exactly as the board's two rows. */
+  /* Ctrl + A posters follow the identity board «التحديد الكامل»: each sub-camp is a keycap (real renders cut from the
+     board, img/keys/<icon>-t.webp). The cyber week is another camp with its own identity (the Cyber Week design system):
+     its posters are PixelBlocks drawn from the project's name, inside cyan corner ticks, on the violet night. */
   var GROUND = {
     cc: { bg: '#0C272C', ink: '#FFFFFF', mute: '#A9C3C7', glow: 'rgb(53 139 154 / .30)', edge: 'rgb(232 240 241 / .12)', key: 't' },
-    tw: { bg: '#170C3B', ink: '#FFFFFF', mute: '#B1B2DA', glow: 'rgb(113 89 184 / .42)', edge: 'rgb(177 178 218 / .16)', key: 't' }
+    tw: { bg: '#07050F', ink: '#FFFFFF', mute: '#B9B0E0', glow: 'rgb(79 41 183 / .55)', edge: '#2F2766' }
   };
   var KEYS = ['activity', 'sparkles', 'cursor', 'chart', 'briefcase', 'crosshair', 'key'];
   function keySrc(iconName, colour) { return 'img/keys/' + (KEYS.indexOf(iconName) > -1 ? iconName : 'sparkles') + '-' + (colour || 't') + '.webp'; }
@@ -57,11 +57,29 @@
   function where(p) { return p.camp.name + (p.subLabel ? ' · ' + p.subLabel : ''); }
   function label(p) { return p.camp.short + (p.subLabel ? ' · ' + p.subLabel : ''); }
 
+  /* Cyber Week «PixelBlocks»: stepped 2px-rounded squares in violet and lavender with one third voice (cyan or amber),
+     mirrored like the Tuwaiq pixel marks, seeded by the project's name so it never changes between visits */
+  function pixels(p) {
+    var s = 7, i, j, out = '', ch = Array.from(p.name);
+    for (i = 0; i < ch.length; i++) s = (s * 31 + ch[i].codePointAt(0)) >>> 0;
+    function rnd() { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }
+    var third = p.id % 2 ? '#57E3D8' : '#F4A664', C = 6, R = 7, cs = 34, x0 = (300 - C * cs) / 2 + 2, y0 = 66;
+    for (j = 0; j < R; j++) for (i = 0; i < C / 2; i++) {
+      if (rnd() > .56) continue;
+      var v = rnd(), col = v < .52 ? '#4F29B7' : v < .84 ? '#A380FF' : third;
+      [i, C - 1 - i].forEach(function (k) { out += '<rect x="' + (x0 + k * cs) + '" y="' + (y0 + j * cs) + '" width="' + (cs - 4) + '" height="' + (cs - 4) + '" rx="3" fill="' + col + '"/>'; });
+    }
+    var t = 'stroke="#57E3D8" stroke-width="3" fill="none"', a = 38, b = 262, c = 56, d = 316;
+    out += '<path ' + t + ' d="M' + a + ' ' + (c + 18) + 'V' + c + 'H' + (a + 18) + 'M' + (b - 18) + ' ' + c + 'H' + b + 'V' + (c + 18) + 'M' + b + ' ' + (d - 18) + 'V' + d + 'H' + (b - 18) + 'M' + (a + 18) + ' ' + d + 'H' + a + 'V' + (d - 18) + '"/>';
+    return '<svg class="poster-art" viewBox="0 0 300 400" aria-hidden="true" focusable="false">' + out + '</svg>';
+  }
+
   function poster(p) {
     var g = GROUND[p.camp.theme], len = Array.from(p.name).length;
     var media = p.img
       ? '<img class="poster-img" src="' + esc(p.img) + '" alt="" loading="lazy" decoding="async">'
-      : '<img class="poster-key" src="' + keySrc(p.icon, g.key) + '" alt="" loading="lazy" decoding="async" draggable="false">';
+      : p.camp.theme === 'tw' ? pixels(p)
+      : '<img class="poster-key" src="' + keySrc(p.icon, 't') + '" alt="" loading="lazy" decoding="async" draggable="false">';
     return '<div class="poster t-' + p.camp.theme + (p.img ? ' has-img' : '') + '" style="--pbg:' + g.bg + ';--pink:' + g.ink + ';--pmute:' + g.mute + ';--pglow:' + g.glow + ';--pedge:' + g.edge + ';--len:' + Math.max(len, 1) + '">' +
       media +
       '<span class="poster-com"><bdi>' + esc(p.subLabel || p.camp.short) + '</bdi></span><span class="poster-no">' + two(p.id) + '</span>' +

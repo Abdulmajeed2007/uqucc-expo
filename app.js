@@ -113,14 +113,15 @@
       [[0, -320, 'h'], [0, 320, 'h'], [-500, 0, 'v'], [500, 0, 'v']].forEach(function (q) {
         h += '<i class="ps ' + q[2] + ' ' + t + '"' + reg('portal', z.start, z.start) + ' style="' + tf(q[0], q[1], z.start) + '"></i>';
       });
-      [[-500, -320, 't'], [-500, 0, 't'], [-500, 320, 't'], [500, -320, 'c'], [500, 0, 'c'], [500, 320, 'c']] /* board: purple handles left, teal right */.forEach(function (q) {
-        h += '<i class="ph ph-' + q[2] + '"' + reg('portal', z.start, z.start) + ' style="' + tf(q[0], q[1], z.start - 1) + '"></i>';
+      [[-500, -320, 't', 'tl'], [-500, 0, 't', 'ml'], [-500, 320, 't', 'bl'], [500, -320, 'c', 'tr'], [500, 0, 'c', 'mr'], [500, 320, 'c', 'br']] /* board: purple handles left, teal right; the cyber hall turns them into corner ticks */.forEach(function (q) {
+        h += '<i class="ph ph-' + q[2] + ' ph-' + q[3] + ' ' + t + '"' + reg('portal', z.start, z.start) + ' style="' + tf(q[0], q[1], z.start - 1) + '"></i>';
       });
       var keys = '<span class="keys" aria-hidden="true">' + c.subs.map(function (s) { return '<img src="' + X.keySrc(s.icon, 't') + '" alt="">'; }).join('') + '</span>';
       if (c.theme === 'tw') {
         /* cyber hall gate (Cyber Week signatures in the board's Tuwaiq colours): the cipher wheel turns, a status strip, and the name decrypts */
         h += '<div class="banner ' + t + '"' + reg('banner', z.start, z.start) + ' data-zone="' + zi + '" style="' + tf(0, -178, z.start - 2) + '">' + ringDial() +
-          '<div class="btxt"><span class="status"><i aria-hidden="true"></i>ENTERING · CAMP 0' + (zi + 1) + '</span><b><bdi data-dec="' + E(c.name) + '">' + E(c.name) + '</bdi></b><span>' + E(meta) + '</span>' + keys + '</div></div>';
+          '<div class="btxt"><span class="status"><i aria-hidden="true"></i>ENTERING · CAMP 0' + (zi + 1) + '</span><b><bdi data-dec="' + E(c.name) + '">' + E(c.name) + '</bdi></b><span>' + E(meta) + '</span>' +
+          '<span class="tags">' + c.subs.map(function (s) { return '<i>' + X.icon(s.icon) + '<bdi>' + E(s.name) + '</bdi></i>'; }).join('') + '</span></div></div>';
         /* hex walls on both sides, just past the gate */
         [-1, 1].forEach(function (sd) {
           h += '<div class="hexwall"' + reg('fog', z.start + 300, z.start + 300) + ' style="' + tf(sd * 470, -20, z.start + 300, ' rotateY(' + (sd < 0 ? 72 : -72) + 'deg)') + '">' + hexWall(zi * 7 + (sd + 2)) + '</div>';
@@ -152,7 +153,7 @@
   var SHELL = {
     lobby: { bg: '#0A1A1E', line: '#E8F0F1', op: .16, edge: .34, run: '#E8F0F1', runOp: .28, glow: '#E8F0F1', glowOp: .3 },
     cc: { bg: '#0C272C', line: '#358B9A', op: .5, edge: .95, run: '#E8F0F1', runOp: .45, glow: '#BFE3E8', glowOp: .42 },
-    tw: { bg: '#170C3B', line: '#7159B8', op: .6, edge: 1, run: '#358B9A', runOp: .8, glow: '#358B9A', glowOp: .4 }
+    tw: { bg: '#07050F', line: '#6A5BC0', op: .6, edge: 1, run: '#57E3D8', runOp: .8, glow: '#4F29B7', glowOp: .55 }
   };
   var themes = ['lobby'].concat(zones.map(function (z) { return z.camp.theme; }));
   var shellsEl = $('shells'), beyondEl = $('beyond'), SW = 0, SH = 0, OY = 0, cz = -1, shells = [], bys = [], gid = 0;
@@ -348,7 +349,7 @@
     return r;
   })();
   var FXC = { lobby: { p: [[232, 240, 241]], d: [232, 240, 241] }, cc: { p: [[191, 227, 232]], d: [191, 227, 232] },
-    tw: { p: [[53, 139, 154], [163, 128, 255]], d: [185, 176, 224] } };
+    tw: { p: [[87, 227, 216], [163, 128, 255]], d: [185, 176, 224] } };
   var U0 = .16, U1 = 2.1, DZ0 = 200, DZ1 = 3600;
   function fxCount() { return Math.round((SW >= 1700 ? 34 : 26) * fx.q); }
   function fxSeed() {
@@ -537,7 +538,7 @@
   function runProg(delay, dwell, theme) {
     prog.classList.remove('run'); void prog.offsetWidth;
     prog.style.setProperty('--delay', delay + 'ms'); prog.style.setProperty('--dwell', dwell + 'ms');
-    prog.style.setProperty('--prog', theme === 'tw' ? '#358B9A' : '#358B9A');
+    prog.style.setProperty('--prog', theme === 'tw' ? '#57E3D8' : '#358B9A');
     prog.classList.add('run');
   }
   function stopProg() { prog.classList.remove('run'); }

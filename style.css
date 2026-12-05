@@ -15,17 +15,18 @@
 
 :root{
   --cc-night:#0C272C; --cc-deep:#1F4B53; --cc-primary:#2A636D; --cc-accent:#358B9A; --cc-tint:#E8F0F1; --tw-handle:#7159B8;
-  --cw-bg:#170C3B; --cw-surface:#2C1A5F; --cw-raised:#2C1A5F; --cw-border:rgb(177 178 218 / .28); --cw-strong:#7159B8; --cw-primary:#5639A7; --cw-lav:#B1B2DA; --cw-signal:#358B9A; --cw-muted:#B1B2DA;
+  /* Cyber Week design system (its own identity, for the cyber hall only): violet night, lavender, cyan signal, amber as a rare third voice */
+  --cw-bg:#07050F; --cw-surface:#0E0A24; --cw-raised:#17103A; --cw-border:#2F2766; --cw-strong:#6A5BC0; --cw-primary:#4F29B7; --cw-lav:#A380FF; --cw-signal:#57E3D8; --cw-warn:#F4A664; --cw-muted:#B9B0E0;
   /* identity board «التحديد الكامل»: cc-* (Computer Club theme) and tw-* (Tuwaiq theme), each theme 85 / partner 15 */
   --tw-night:#170C3B; --tw-deep:#2C1A5F; --tw-primary:#5639A7; --tw-accent:#7159B8; --tw-lilac:#B1B2DA;
   --font:"Shamel","Inter Tight",system-ui,sans-serif;
-  --font-cw:var(--font); /* the board: one family for both halls (FF Shamel + Inter Tight, same px) */
+  --font-cw:"IBM Plex Sans Arabic","Shamel","Inter Tight",system-ui,sans-serif; /* Cyber Week: one family, IBM Plex Sans Arabic */
   --mono:"IBM Plex Mono",ui-monospace,monospace;
   --ease-out:cubic-bezier(.23,1,.32,1); --ease-io:cubic-bezier(.77,0,.175,1);
   color-scheme:dark;
 }
 :root,.t-cc{--bg:#0C272C; --soft:#1F4B53; --pri:#2A636D; --acc:#358B9A; --ink:#E8F0F1; --mute:#A9C3C7; --line:rgb(232 240 241 / .16); --hfont:var(--font); --sig:#E8F0F1}
-.t-tw{--bg:#170C3B; --soft:#2C1A5F; --pri:#5639A7; --acc:#7159B8; --ink:#FFFFFF; --mute:#B1B2DA; --line:rgb(177 178 218 / .28); --hfont:var(--font-cw); --sig:#358B9A}
+.t-tw{--bg:#07050F; --soft:#0E0A24; --pri:#4F29B7; --acc:#A380FF; --ink:#FFFFFF; --mute:#B9B0E0; --line:#2F2766; --hfont:var(--font-cw); --sig:#57E3D8}
 
 *,*::before,*::after{box-sizing:border-box}
 *{margin:0}
@@ -52,6 +53,14 @@ ul,ol{list-style:none;padding:0}
 .sel i:nth-child(1),.sel i:nth-child(4){top:var(--o)}
 .sel i:nth-child(2),.sel i:nth-child(5){top:calc(50% - var(--h,9px)/2)}
 .sel i:nth-child(3),.sel i:nth-child(6){bottom:var(--o)}
+/* the cyber hall has its own mark: Cyber Week's cyan corner ticks */
+.t-tw .sel,.z-tw .sel{border:0}
+.t-tw .sel i,.z-tw .sel i{--h:18px;width:18px;height:18px;background:none;box-shadow:none;border:0 solid var(--cw-signal)}
+.t-tw .sel i:nth-child(2),.t-tw .sel i:nth-child(5),.z-tw .sel i:nth-child(2),.z-tw .sel i:nth-child(5){display:none}
+.t-tw .sel i:nth-child(1),.z-tw .sel i:nth-child(1){border-top-width:2px;border-left-width:2px}
+.t-tw .sel i:nth-child(3),.z-tw .sel i:nth-child(3){border-bottom-width:2px;border-left-width:2px}
+.t-tw .sel i:nth-child(4),.z-tw .sel i:nth-child(4){border-top-width:2px;border-right-width:2px}
+.t-tw .sel i:nth-child(6),.z-tw .sel i:nth-child(6){border-bottom-width:2px;border-right-width:2px}
 /* «N selected» badge under a selection, as on the board */
 .badge-sel{direction:ltr;unicode-bidi:isolate;display:inline-flex;align-items:center;padding:.18em .55em;border-radius:5px;background:var(--pri,#2A636D);color:#fff;font:700 1em/1.3 "Inter Tight",sans-serif;white-space:nowrap}
 .chip{display:inline-flex;align-items:center;min-height:30px;padding:2px 12px;border-radius:999px;font-size:14px;line-height:1.4;border:1px solid var(--line);color:var(--mute)}
@@ -59,6 +68,8 @@ ul,ol{list-style:none;padding:0}
 /* ───────── poster: a project's preview, scaled by its own width (cqw) ───────── */
 .poster{container-type:inline-size;position:relative;aspect-ratio:3/4;color:var(--pink);overflow:hidden;isolation:isolate;text-align:start;
   background:radial-gradient(62% 40% at 50% 38%,var(--pglow),transparent 72%),var(--pbg);box-shadow:inset 0 0 0 1px var(--pedge)}
+.poster.t-tw{background:radial-gradient(120% 62% at 50% 0%,var(--pglow),transparent 66%),radial-gradient(circle,rgb(79 41 183 / .5) 1px,transparent 1.5px) 0 0/8cqw 8cqw,var(--pbg)}
+.poster-art{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 /* the sub-camp's keycap, lit like the board; it floats in once when the poster comes into view */
 .poster-key{position:absolute;left:50%;top:15cqw;width:70cqw;height:auto;transform:translateX(-50%);z-index:-1;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 4cqw 5cqw rgb(0 0 0 / .45))}
 .poster-img{position:absolute;inset:15cqw 6cqw 37cqw;width:88cqw;height:auto;object-fit:cover;outline:1px solid var(--pedge);outline-offset:-1px;z-index:-1}
@@ -125,11 +136,16 @@ body[data-view="corridor"] .top{position:fixed}
 .rs.v{width:3px;height:640px}
 .z-lobby{--ring:rgb(232 240 241 / .3)}
 .z-cc{--ring:#358B9A}
-.z-tw{--ring:#7159B8}
+.z-tw{--ring:var(--cw-strong)}
 
 /* portal: each camp's entrance is a selection frame around the whole tunnel (dashed strips + handles), with its banner */
 .ps{display:block;--pc:#E8F0F1}
-.ps.z-tw{--pc:#358B9A}
+.ps.z-tw{--pc:var(--cw-strong)}
+.ps.z-tw.h{background:var(--pc)}.ps.z-tw.v{background:var(--pc)}
+.ph.z-tw{background:none}.ph.z-tw.ph-ml,.ph.z-tw.ph-mr{display:none}
+.ph.z-tw::before{content:"";position:absolute;width:56px;height:56px;border:0 solid var(--cw-signal);filter:drop-shadow(0 0 6px rgb(87 227 216 / .6))}
+.ph-tl::before{left:50%;top:50%;border-top-width:5px!important;border-left-width:5px!important}.ph-tr::before{right:50%;top:50%;border-top-width:5px!important;border-right-width:5px!important}
+.ph-bl::before{left:50%;bottom:50%;border-bottom-width:5px!important;border-left-width:5px!important}.ph-br::before{right:50%;bottom:50%;border-bottom-width:5px!important;border-right-width:5px!important}
 .ps.h{width:1000px;height:4px;background:repeating-linear-gradient(90deg,var(--pc) 0 18px,transparent 18px 30px)}
 .ps.v{width:4px;height:640px;background:repeating-linear-gradient(180deg,var(--pc) 0 18px,transparent 18px 30px)}
 .ph{display:block;width:24px;height:24px}
@@ -149,30 +165,33 @@ body[data-view="corridor"] .top{position:fixed}
 .banner.z-cc>.sel,.banner .bsel{opacity:0;transition:opacity .4s var(--ease-out) .15s}
 .banner.z-cc.lit>.sel,.banner.lit .bsel{opacity:1}
 /* cyber hall: cipher wheel + status strip + decrypting name, on the Tuwaiq night */
-.banner.z-tw{width:900px;flex-direction:row;gap:30px;padding-inline:30px;background:rgb(23 12 59 / .92);box-shadow:inset 0 0 0 1px rgb(177 178 218 / .3)}
+.banner.z-tw{width:900px;flex-direction:row;gap:30px;padding-inline:30px;background:rgb(7 5 15 / .92);box-shadow:inset 0 0 0 1px rgb(106 91 192 / .3)}
 .banner.z-tw .btxt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:start;min-width:0}
 .banner.z-tw b{font-size:50px;white-space:nowrap}
-.banner.z-tw span{color:#B1B2DA}
-.status{direction:ltr;display:inline-flex;align-items:center;gap:10px;padding:5px 12px;font:400 15px/1.2 var(--mono)!important;letter-spacing:.14em;color:#E8F0F1!important;box-shadow:inset 0 0 0 1px rgb(177 178 218 / .45)}
-.status i{width:9px;height:9px;border-radius:50%;background:#358B9A;box-shadow:0 0 10px #358B9A;animation:blink 1.6s steps(1) infinite}
+.banner.z-tw span{color:var(--cw-muted)}
+.status{direction:ltr;display:inline-flex;align-items:center;gap:10px;padding:5px 12px;font:400 15px/1.2 var(--mono)!important;letter-spacing:.14em;color:#E8F0F1!important;box-shadow:inset 0 0 0 1px rgb(106 91 192 / .45)}
+.status i{width:9px;height:9px;border-radius:50%;background:var(--cw-signal);box-shadow:0 0 10px var(--cw-signal);animation:blink 1.6s steps(1) infinite}
 @keyframes blink{50%{opacity:.25}}
 .ring{width:200px;height:200px;flex:none;overflow:visible}
-.ring .r1{fill:none;stroke:rgb(177 178 218 / .35);stroke-width:1}
-.ring .r2{fill:none;stroke:#7159B8;stroke-width:1.5}
-.ring .r3{fill:rgb(53 139 154 / .18);stroke:#358B9A;stroke-width:1.5}
-.ring .core{fill:#E8F0F1;filter:drop-shadow(0 0 6px #358B9A)}
-.ring text{font:500 9px var(--mono);fill:#B1B2DA;text-anchor:middle}
-.ring .b text{font-size:7.5px;fill:#358B9A}
-.ring .tk line{stroke:rgb(177 178 218 / .5);stroke-width:1}
+.ring .r1{fill:none;stroke:rgb(106 91 192 / .35);stroke-width:1}
+.ring .r2{fill:none;stroke:var(--cw-strong);stroke-width:1.5}
+.ring .r3{fill:rgb(87 227 216 / .18);stroke:var(--cw-signal);stroke-width:1.5}
+.ring .core{fill:#E8F0F1;filter:drop-shadow(0 0 6px var(--cw-signal))}
+.ring text{font:500 9px var(--mono);fill:var(--cw-muted);text-anchor:middle}
+.ring .b text{font-size:7.5px;fill:var(--cw-signal)}
+.ring .tk line{stroke:rgb(106 91 192 / .5);stroke-width:1}
 .ring .spin{transform-origin:100px 100px;transform-box:view-box;animation:spin 120s linear infinite}
 .ring .spin.b{animation-duration:80s;animation-direction:reverse}
 .banner.lit .ring .spin.a{animation-duration:24s}
 @keyframes spin{to{transform:rotate(1turn)}}
-.hexwall{width:300px;padding:18px;background:rgb(23 12 59 / .7);box-shadow:inset 0 0 0 1px rgb(177 178 218 / .2);font:500 18px/1 var(--mono);direction:ltr}
+.hexwall{width:300px;padding:18px;background:rgb(7 5 15 / .7);box-shadow:inset 0 0 0 1px rgb(106 91 192 / .2);font:500 18px/1 var(--mono);direction:ltr}
 .hx{display:grid;grid-template-columns:repeat(5,1fr);gap:9px 6px}
-.hx i{font-style:normal;text-align:center;padding:3px 0;color:rgb(177 178 218 / calc(var(--f) * .8))}
-.hx i.hi{background:#358B9A;color:#fff;box-shadow:0 0 14px rgb(53 139 154 / .7)}
-.hx-cap{margin-top:14px;font-size:13px;letter-spacing:.14em;color:#B1B2DA}
+.hx i{font-style:normal;text-align:center;padding:3px 0;color:rgb(106 91 192 / calc(var(--f) * .8))}
+.hx i.hi{background:var(--cw-signal);color:#fff;box-shadow:0 0 14px rgb(87 227 216 / .7)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.tags i{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;font-style:normal;font-size:17px;color:#fff;box-shadow:inset 0 0 0 1px var(--cw-strong)}
+.tags .ico{width:18px;height:18px;color:var(--cw-signal)}
+.hx-cap{margin-top:14px;font-size:13px;letter-spacing:.14em;color:var(--cw-muted)}
 
 /* the light at the end of the tunnel */
 .endwall{width:1000px;height:640px;background:#F3F6F7;color:#0C272C;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;text-align:center}
@@ -185,9 +204,9 @@ body[data-view="corridor"] .top{position:fixed}
 /* posters on the walls */
 .art{width:320px;transform-style:preserve-3d}
 .frame{position:relative;display:block;width:100%;padding:9px;background:#fff;box-shadow:0 0 0 1px rgb(0 0 0 / .3);transition:transform .5s var(--ease-out)}
-.art.z-tw .frame{background:#2C1A5F;box-shadow:0 0 0 1px #7159B8}
+.art.z-tw .frame{background:var(--cw-raised);box-shadow:0 0 0 1px var(--cw-strong)}
 .frame .sel{--gap:-16px;--h:14px;--sel:#E8F0F1;border-width:2px;opacity:0;transition:opacity .25s var(--ease-out)}
-.art.z-tw .frame .sel{--sel:#358B9A}
+.art.z-tw .frame .sel{--sel:var(--cw-signal)}
 .art.on .frame{transform:translateZ(24px)}
 .plaque{transition:transform .5s var(--ease-out)}
 .art.l.on .frame{transform:rotateY(-24deg) translateZ(34px)}.art.r.on .frame{transform:rotateY(24deg) translateZ(34px)}
@@ -198,9 +217,9 @@ body[data-view="corridor"] .top{position:fixed}
 .plaque{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;column-gap:10px;margin:30px auto 0;width:max-content;max-width:100%;padding:10px 18px;background:#fff;font-size:22px;line-height:1.35;color:#0C272C}
 .plaque .num{font-size:17px;color:#2A636D}
 .plaque small{font-size:18px;color:#1F4B53}
-.art.z-tw .plaque{background:#2C1A5F;color:#fff;box-shadow:0 0 0 1px rgb(177 178 218 / .28);font-family:var(--font-cw)}
-.art.z-tw .plaque .num{font-family:var(--mono);color:#B1B2DA}
-.art.z-tw .plaque small{color:#B1B2DA}
+.art.z-tw .plaque{background:var(--cw-raised);color:#fff;box-shadow:0 0 0 1px rgb(106 91 192 / .28);font-family:var(--font-cw)}
+.art.z-tw .plaque .num{font-family:var(--mono);color:var(--cw-muted)}
+.art.z-tw .plaque small{color:var(--cw-muted)}
 
 /* camp switcher, top centre */
 .zones{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:30}
@@ -240,11 +259,11 @@ body.intro .cap,body.atgate .cap,body.atend .cap,body.projector .cap{opacity:0;t
 .cap-meta i{font-style:normal;padding-inline:.4em;opacity:.6}
 .cap-open{display:inline-flex;align-items:center;gap:8px;flex:none;padding:10px 16px;background:#2A636D;color:#fff;font-size:15px}
 .cap-open svg{width:18px;height:18px}
-.cap-card.tw{background:#2C1A5F;color:#fff;box-shadow:0 0 0 1px rgb(177 178 218 / .28)}
-.cap-card.tw .cap-no{font-family:var(--mono);color:#358B9A}
+.cap-card.tw{background:var(--cw-raised);color:#fff;box-shadow:0 0 0 1px rgb(106 91 192 / .28)}
+.cap-card.tw .cap-no{font-family:var(--mono);color:var(--cw-signal)}
 .cap-card.tw .cap-name{font-family:var(--font-cw)}
-.cap-card.tw .cap-meta{color:#B1B2DA}
-.cap-card.tw .cap-open{background:#5639A7}
+.cap-card.tw .cap-meta{color:var(--cw-muted)}
+.cap-card.tw .cap-open{background:var(--cw-primary)}
 .cap-txt,.cap-no{transition:opacity .14s var(--ease-out)}
 .cap-card.swap .cap-txt,.cap-card.swap .cap-no{opacity:0}
 
@@ -278,14 +297,14 @@ body.paused .prog i{animation-play-state:paused}
 /* ───────── project card (show spotlight and site dialog) ───────── */
 .pcard{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,3.4vw,64px);align-items:center;width:auto;max-width:min(1240px,calc(100vw - 48px));padding:clamp(20px,2.6vw,48px);background:var(--soft);color:var(--ink);text-align:start}
 .pcard>.sel{--gap:-15px;--h:12px;border-width:2px;--sel:#E8F0F1}
-.pcard.t-tw{box-shadow:0 0 0 1px #358B9A,0 0 40px -8px rgb(53 139 154 / .45)}
+.pcard.t-tw{box-shadow:0 0 0 1px var(--cw-signal),0 0 40px -8px rgb(87 227 216 / .45)}
 .pcard.t-tw>.sel{display:none}
 .pcard-poster{width:min(28vw,50vh);min-width:200px}
 .pcard-info{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(10px,1.2vw,22px);min-width:0;width:min(44vw,640px)}
 .pcard-top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:clamp(14px,1.15vw,22px)}
 .tag-pill{display:inline-flex;align-items:center;gap:.5em;min-height:1.9em;padding:0 .8em;background:var(--pri);color:#fff;border-radius:6px}
 .pnum{color:var(--mute)}
-.t-tw .pnum{font-family:var(--mono);letter-spacing:.1em;color:#B1B2DA}
+.t-tw .pnum{font-family:var(--mono);letter-spacing:.1em;color:var(--cw-muted)}
 .pcard-name{font-family:var(--hfont);font-size:clamp(40px,4.6vw,96px);line-height:1.08;color:#fff}
 .pcard-desc{max-width:32em;font-size:clamp(16px,1.4vw,28px);line-height:1.55;color:var(--ink)}
 .pcard dl,.info dl{display:grid;grid-template-columns:auto 1fr;gap:6px 24px;align-self:stretch;padding-block:clamp(10px,1vw,18px);border-block:1px solid var(--line);font-size:clamp(15px,1.3vw,26px)}
@@ -300,7 +319,7 @@ body.paused .prog i{animation-play-state:paused}
 .btn:active{transform:scale(.97)}
 .btn svg{width:18px;height:18px}
 .btn.ghost{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink)}
-.t-tw .btn.ghost{box-shadow:inset 0 0 0 1.5px #7159B8}
+.t-tw .btn.ghost{box-shadow:inset 0 0 0 1.5px var(--cw-strong)}
 @media (hover:hover) and (pointer:fine){.btn:hover{background:var(--ink);color:var(--bg)}.btn.ghost:hover{background:rgb(255 255 255 / .08);color:var(--ink)}}
 
 dialog{margin:auto;max-width:100vw;max-height:100svh;overflow:auto;padding:24px;border:0;background:transparent;color:var(--ink)}
@@ -321,7 +340,7 @@ dialog .pcard-poster{width:min(26vw,46vh)}
 .end-thanks .sel{border-width:2px}
 .end-sub{font-size:clamp(18px,1.8vw,34px);color:var(--cc-tint)}
 .end-band{position:absolute;inset-inline:0;bottom:0;height:10px;display:flex}
-.end-band i{flex:1;background:var(--cc-accent)}.end-band i+i{background:var(--cw-primary)}
+.end-band i{flex:1;background:var(--cc-accent)}.end-band i+i{background:var(--tw-primary)}
 .end-again{margin-top:4px}
 body.projector .end-again{display:none}
 
@@ -380,9 +399,9 @@ body.projector .end-again{display:none}
   transform:translate(calc(min(var(--k),4)*var(--dx,-16px)),calc(min(var(--k),4)*18px)) scale(calc(1 - min(var(--k),4)*.05)) rotate(calc(min(var(--k),4)*-1.6deg));
   box-shadow:0 26px 40px -24px rgb(0 0 0 / .7);
   transition:transform .6s var(--ease-out),opacity .45s var(--ease-out);pointer-events:none}
-.t-tw .card{background:#2C1A5F;box-shadow:0 0 0 1px #7159B8,0 26px 40px -24px rgb(0 0 0 / .8)}
+.t-tw .card{background:var(--cw-raised);box-shadow:0 0 0 1px var(--cw-strong),0 26px 40px -24px rgb(0 0 0 / .8)}
 .card .sel{--gap:-13px;--h:10px;--sel:rgb(255 255 255 / .7);opacity:0;transition:opacity .3s var(--ease-out)}
-.t-tw .card .sel{--sel:#358B9A}
+.t-tw .card .sel{--sel:var(--cw-signal)}
 .card[data-top="1"]{pointer-events:auto}
 .card[data-top="1"] .sel{opacity:1}
 .card.fly{transform:translate(-30px,118%) rotate(-7deg)!important;opacity:0!important}
@@ -407,7 +426,7 @@ body.projector .end-again{display:none}
 .grp h3 .num{font-size:15px;font-weight:400;color:var(--mute)}
 .grp li button{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:center;width:100%;min-height:64px;padding:10px 4px;border-bottom:1px solid var(--line);text-align:start;font-size:17px;transition:background-color .2s,padding .25s var(--ease-out)}
 .grp li button>.num{font-size:15px;color:var(--mute)}
-.grp.t-tw li button>.num{font-family:var(--mono);color:#B1B2DA}
+.grp.t-tw li button>.num{font-family:var(--mono);color:var(--cw-muted)}
 .grp li button b{font-size:clamp(23px,2.4vw,38px);line-height:1.2;color:#fff}
 .grp li button .m{color:var(--ink)}
 .grp li button .c{font-size:15px;color:var(--mute)}
