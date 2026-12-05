@@ -145,7 +145,7 @@
         if (!p || !String(p.name || '').trim()) return;
         var arts = ART_BY_ICON[s.icon] || ['venn', 'rays'], pals = PAL_BY_THEME[camp.theme];
         projects.push({
-          name: String(p.name).trim(), team: String(p.team || '').trim(), link: String(p.link || '').trim(), img: p.img || '',
+          name: String(p.name).trim(), team: String(p.team || '').trim(), link: String(p.link || '').trim(), desc: String(p.desc || '').trim(), img: p.img || '',
           camp: camp, sub: si, subLabel: s.name, art: ART[p.art] ? p.art : arts[pi % arts.length], pal: PAL[p.pal] ? p.pal : pals[k % pals.length]
         });
         k++;
@@ -154,7 +154,11 @@
   });
   projects.forEach(function (p, i) { p.id = i + 1; p.maker = p.team; });
 
+  /* the QR codes point at this site: use siteUrl, else the page's own address once it's online (never localhost) */
   var site = String(D.siteUrl || '').trim().replace(/#.*$/, '');
+  if (!site && /^https?:$/.test(location.protocol) && !/^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname)) {
+    site = location.origin + location.pathname.replace(/index\.html$/, '');
+  }
   function url(p) { return p.link || (site ? site + '#p' + p.id : ''); }
   function where(p) { return p.camp.name + (p.subLabel ? ' · ' + p.subLabel : ''); }
   function label(p) { return p.camp.short + (p.subLabel ? ' · ' + p.subLabel : ''); }

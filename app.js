@@ -16,7 +16,8 @@
   var ICO_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
   var reduce = window.matchMedia('(prefers-reduced-motion:reduce)');
-  var wide = window.matchMedia('(min-width:821px) and (prefers-reduced-motion:no-preference)');
+  /* the corridor needs a wide, tall screen and motion: phones (even sideways) get the room */
+  var wide = window.matchMedia('(min-width:821px) and (min-height:561px) and (prefers-reduced-motion:no-preference)');
   var view = '';
 
   /* shared text */
@@ -72,7 +73,7 @@
     return h;
   }
   function lockupHTML(colour) {
-    return '<span class="lockup"><img src="img/logo-' + (colour ? 'colour' : 'white') + '.png" alt="" width="137" height="120"><i class="sep"></i><span class="partner">' + partnerHTML() + '</span></span>';
+    return '<span class="lockup"><img src="img/logo-' + (colour ? 'colour' : 'white') + '.png" alt="" width="130" height="120"><i class="sep"></i><span class="partner">' + partnerHTML() + '</span></span>';
   }
 
   (function build() {
@@ -117,8 +118,14 @@
   };
   var themes = ['lobby'].concat(zones.map(function (z) { return z.camp.theme; }));
   var shellsEl = $('shells'), beyondEl = $('beyond'), SW = 0, SH = 0, OY = 0, cz = -1, shells = [], bys = [], gid = 0;
-  function shellSVG(t) {
+  /* KS grows the whole tunnel on big screens (projectors, 4K) so it fills them; the eye stays at the vanishing point */
+  var KS = 1, sceneEl = $('scene'), stageEl = $('stage'), fxEl = $('fx');
+  var fx = { on: false, raf: 0, last: 0, cam: 0, vel: 0, dpr: 1, W: 0, H: 0, pulses: [], dust: [], mx: 0, my: 0, px: 0, py: 0, acc: 0, frames: 0, q: 1 };
+  /* pad: the walls are drawn a little past the screen's edges, so the mouse sway never shows an empty strip */
+  function shellSVG(t, pad) {
     var c = SHELL[t], vx = SW / 2, vy = OY, K = 60, k0 = .16, fy = SH * .04 + 320, cy = SH * .04 - 320, out = '', x, y, id = 'gl' + (gid++);
+    pad = pad || 0;
+    var box = 'x="' + (-pad) + '" y="' + (-pad) + '" width="' + (SW + 2 * pad) + '" height="' + (SH + 2 * pad) + '"';
     function ln(dx, dy, col, w, op) {
       return '<line x1="' + (vx + dx * k0).toFixed(1) + '" y1="' + (vy + dy * k0).toFixed(1) + '" x2="' + (vx + dx * K).toFixed(1) + '" y2="' + (vy + dy * K).toFixed(1) +
         '" stroke="' + col + '" stroke-width="' + w + '" stroke-opacity="' + op + '"/>';
@@ -128,21 +135,26 @@
     out += ln(-500, fy, c.line, 3, c.edge) + ln(500, fy, c.line, 3, c.edge) + ln(-500, cy, c.line, 3, c.edge) + ln(500, cy, c.line, 3, c.edge);
     out += ln(0, fy, c.run, 2.5, c.runOp);
     var R = Math.min(SW, SH) * .5;
-    return '<svg viewBox="0 0 ' + SW + ' ' + SH + '" width="' + SW + '" height="' + SH + '" aria-hidden="true" focusable="false">' +
+    return '<svg viewBox="' + (-pad) + ' ' + (-pad) + ' ' + (SW + 2 * pad) + ' ' + (SH + 2 * pad) + '" width="' + (SW + 2 * pad) + '" height="' + (SH + 2 * pad) + '" aria-hidden="true" focusable="false">' +
       '<defs><radialGradient id="' + id + '" cx="' + vx + '" cy="' + vy + '" r="' + R.toFixed(0) + '" gradientUnits="userSpaceOnUse">' +
       '<stop offset="0" stop-color="' + c.glow + '" stop-opacity="' + c.glowOp + '"/><stop offset=".35" stop-color="' + c.glow + '" stop-opacity="' + (c.glowOp * .3).toFixed(2) + '"/>' +
       '<stop offset="1" stop-color="' + c.glow + '" stop-opacity="0"/></radialGradient></defs>' +
-      '<rect width="' + SW + '" height="' + SH + '" fill="' + c.bg + '"/>' + out + '<rect width="' + SW + '" height="' + SH + '" fill="url(#' + id + ')"/></svg>';
+      '<rect ' + box + ' fill="' + c.bg + '"/>' + out + '<rect ' + box + ' fill="url(#' + id + ')"/></svg>';
   }
   function buildShell() {
     var st = $('stage');
     SW = st.clientWidth; SH = st.clientHeight; OY = SH * .46;
     if (!SW || !SH) return;
+    KS = clamp(Math.min(SW / 1440, SH / 900), 1, 2.2);
+    sceneEl.style.transform = KS > 1.01 ? 'scale(' + KS.toFixed(3) + ')' : '';
     gid = 0; cz = -1;
-    shellsEl.innerHTML = themes.map(function (t) { return '<div class="shell">' + shellSVG(t) + '</div>'; }).join('');
+    var pad = Math.ceil(16 * KS) + 6;
+    shellsEl.style.inset = -pad + 'px';
+    shellsEl.innerHTML = themes.map(function (t) { return '<div class="shell">' + shellSVG(t, pad) + '</div>'; }).join('');
     shells = $$('.shell', shellsEl);
     beyondEl.innerHTML = zones.map(function (z, i) { return '<div class="by" hidden><div class="by-in">' + shellSVG(themes[i + 1]) + '</div></div>'; }).join('');
-    bys = $$('.by', beyondEl).map(function (el) { return { el: el, inner: el.firstChild, on: false }; });
+    bys = $$('.by', beyondEl).map(function (el) { return { el: el, inner: el.firstChild, on: false, r: null }; });
+    fxSize();
   }
   function shellPaint(eye) {
     var n = 0, i, Z, s, L, T, R, B, by;
@@ -152,11 +164,12 @@
       by = bys[i]; Z = zones[i].start - eye;
       var on = i >= n && Z >= 150;
       if (on !== by.on) { by.on = on; by.el.hidden = !on; }
-      if (!on) continue;
+      if (!on) { by.r = null; continue; }
       /* the tunnel's whole cross-section at the portal's depth: everything beyond it is the next hall */
-      s = EYE / Z;
+      s = EYE / Z * KS;
       L = Math.round(SW / 2 - 500 * s); R = Math.round(SW / 2 + 500 * s);
       T = Math.round(OY + (SH * .04 - 320) * s); B = Math.round(OY + (SH * .04 + 320) * s);
+      by.r = [L, T, R, B];
       by.el.style.cssText = 'left:' + L + 'px;top:' + T + 'px;width:' + (R - L) + 'px;height:' + (B - T) + 'px';
       by.inner.style.transform = 'translate(' + (-L) + 'px,' + (-T) + 'px)';
     }
@@ -265,6 +278,112 @@
   hall.addEventListener('focusin', function (e) { var f = e.target.closest('.frame'); if (f && f.matches(':focus-visible') && !auto) goProject(+f.dataset.i); });
   $('again').addEventListener('click', function (e) { e.preventDefault(); walkTo(0); });
 
+  /* ═════════════ effects ═════════════
+     Light pulses run along the tunnel's rails (the same lines the shell draws), dust drifts toward you,
+     and the vanishing point sways a little with the mouse (or slowly by itself in the projector).
+     They sit behind the posters, skip the next hall seen through a portal, speed up with the scroll,
+     and stop with «reduce motion». If the machine is slow they thin themselves out. */
+  var RAILS = (function () {
+    var r = [], x, y;
+    for (x = -400; x <= 400; x += 100) { r.push([x, 320, 0], [x, -320, 0]); }
+    for (y = -240; y <= 240; y += 80) { r.push([-500, y, 0], [500, y, 0]); }
+    r.push([-500, 320, 1], [500, 320, 1], [-500, -320, 1], [500, -320, 1]); /* the four bright corners */
+    return r;
+  })();
+  var FXC = { lobby: { p: [[232, 240, 241]], d: [232, 240, 241] }, cc: { p: [[191, 227, 232]], d: [191, 227, 232] },
+    tw: { p: [[87, 227, 216], [163, 128, 255]], d: [185, 176, 224] } };
+  var U0 = .16, U1 = 2.1, DZ0 = 200, DZ1 = 3600;
+  function fxCount() { return Math.round((SW >= 1700 ? 34 : 26) * fx.q); }
+  function fxSeed() {
+    var n = fxCount(), m = Math.round(70 * fx.q), i;
+    fx.pulses = []; fx.dust = [];
+    for (i = 0; i < n; i++) fx.pulses.push({ r: RAILS[Math.floor(Math.random() * RAILS.length)], u: U0 + Math.random() * (U1 - U0), c: Math.random(), a: .8 + Math.random() * .2 });
+    for (i = 0; i < m; i++) fx.dust.push({ x: (Math.random() - .5) * 940, y: (Math.random() - .5) * 600, z: DZ0 + Math.random() * (DZ1 - DZ0), s: .6 + Math.random() * 1.4 });
+  }
+  function fxSize() {
+    if (!fxEl || !SW) return;
+    fx.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    fx.W = fxEl.width = Math.round(SW * fx.dpr); fx.H = fxEl.height = Math.round(SH * fx.dpr);
+    fxSeed();
+  }
+  function rgba(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a.toFixed(3) + ')'; }
+  function fxDraw(dt, boost, t) {
+    var ctx = fxEl.getContext('2d'), d = fx.dpr, W = fx.W, H = fx.H, vx = SW / 2 * d, vy = OY * d, ky = SH * .04, th = FXC[themes[Math.max(cz, 0)]] || FXC.lobby;
+    var i, p, q, hx, hy, tx, ty, s, g, al, ut, any = false, b;
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    for (i = 0; i < bys.length; i++) if (bys[i].on && bys[i].r) { any = true; break; }
+    if (any) { /* keep out of the next hall seen through the portal */
+      ctx.beginPath(); ctx.rect(0, 0, W, H);
+      for (i = 0; i < bys.length; i++) { b = bys[i]; if (b.on && b.r) ctx.rect(b.r[0] * d, b.r[1] * d, (b.r[2] - b.r[0]) * d, (b.r[3] - b.r[1]) * d); }
+      ctx.clip('evenodd');
+    }
+    /* dust */
+    for (i = 0; i < fx.dust.length; i++) {
+      p = fx.dust[i]; p.z -= (120 + boost * 900) * dt;
+      if (p.z < DZ0) { p.z = DZ1; p.x = (Math.random() - .5) * 940; p.y = (Math.random() - .5) * 600; }
+      s = EYE / p.z * KS;
+      al = (1 - (p.z - DZ0) / (DZ1 - DZ0)) * Math.min(1, (p.z - DZ0) / 300) * .55;
+      if (al < .02) continue;
+      ctx.fillStyle = rgba(th.d, al);
+      ctx.beginPath(); ctx.arc(vx + p.x * s * d, vy + (ky + p.y) * s * d, Math.min(3.2, .6 + p.s * s * 1.6) * d, 0, 6.2832); ctx.fill();
+    }
+    /* pulses */
+    ctx.lineCap = 'round';
+    for (i = 0; i < fx.pulses.length; i++) {
+      p = fx.pulses[i]; p.u *= Math.exp((.85 + boost * 1.7) * dt);
+      if (p.u > U1) { p.u = U0; p.r = RAILS[Math.floor(Math.random() * RAILS.length)]; p.c = Math.random(); p.a = (p.r[2] ? 1 : .8) + Math.random() * .2; }
+      al = p.a * Math.min(1, (p.u - U0) / .22) * Math.min(1, (U1 - p.u) / .5);
+      if (al < .02) continue;
+      ut = p.u / 1.9;
+      s = p.u * KS; hx = vx + p.r[0] * s * d; hy = vy + (ky + p.r[1]) * s * d;
+      s = ut * KS; tx = vx + p.r[0] * s * d; ty = vy + (ky + p.r[1]) * s * d;
+      q = th.p[th.p.length > 1 ? (p.c < .35 ? 1 : 0) : 0];
+      g = ctx.createLinearGradient(tx, ty, hx, hy);
+      g.addColorStop(0, rgba(q, 0)); g.addColorStop(1, rgba(q, Math.min(1, al)));
+      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(hx, hy);
+      ctx.strokeStyle = g; ctx.globalAlpha = .28; ctx.lineWidth = Math.min(14, 4 + p.u * 6) * d; ctx.stroke(); /* soft glow */
+      ctx.globalAlpha = 1; ctx.lineWidth = Math.min(5, 1.8 + p.u * 2) * d; ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function fxFrame(t) {
+    fx.raf = 0;
+    if (!fx.on) return;
+    var dt = Math.min(.05, (t - fx.last) / 1000 || .016), v, boost, tx, ty;
+    fx.last = t;
+    v = Math.abs(cam - fx.cam) / Math.max(dt, .001); fx.cam = cam;
+    fx.vel += (v - fx.vel) * Math.min(1, dt * 6);
+    boost = clamp(fx.vel / 700, 0, 2);
+    fx.acc += dt; fx.frames++;
+    if (fx.frames >= 90) { if (fx.acc / 90 > .027 && fx.q > .4) { fx.q *= .6; fxSeed(); } fx.frames = 0; fx.acc = 0; }
+    /* sway: toward the mouse, or a slow drift in the projector */
+    if (auto) { tx = Math.sin(t / 4300) * 9; ty = Math.cos(t / 5200) * 5; } else { tx = fx.mx; ty = fx.my; }
+    fx.px += (tx - fx.px) * Math.min(1, dt * 4); fx.py += (ty - fx.py) * Math.min(1, dt * 4);
+    sceneEl.style.perspectiveOrigin = 'calc(50% + ' + fx.px.toFixed(2) + 'px) calc(46% + ' + fx.py.toFixed(2) + 'px)';
+    stageEl.style.setProperty('--sx', (fx.px * KS).toFixed(2) + 'px'); stageEl.style.setProperty('--sy', (fx.py * KS).toFixed(2) + 'px');
+    fxDraw(dt, boost, t);
+    fx.raf = requestAnimationFrame(fxFrame);
+  }
+  function fxGo() {
+    var want = view === 'corridor' && !reduce.matches && !document.hidden && !!fxEl.getContext;
+    if (want === fx.on) return;
+    fx.on = want;
+    if (want) { fx.last = performance.now(); fx.cam = cam; if (!fx.raf) fx.raf = requestAnimationFrame(fxFrame); }
+    else {
+      if (fx.raf) { cancelAnimationFrame(fx.raf); fx.raf = 0; }
+      fxEl.getContext('2d').clearRect(0, 0, fx.W, fx.H);
+      sceneEl.style.perspectiveOrigin = ''; stageEl.style.removeProperty('--sx'); stageEl.style.removeProperty('--sy'); fx.px = fx.py = 0;
+    }
+  }
+  stageEl.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    fx.mx = -(e.clientX / SW - .5) * 28; fx.my = -(e.clientY / SH - .5) * 16;
+  });
+  stageEl.addEventListener('pointerleave', function () { fx.mx = fx.my = 0; });
+  document.addEventListener('visibilitychange', fxGo);
+  listen(reduce, fxGo);
+
   /* ═════════════ project card (shared by the show and the site's dialog) ═════════════ */
   function cardHTML(p, extra, inDialog) {
     var q = qr(X.url(p));
@@ -274,6 +393,7 @@
       '<div class="pcard-info">' +
       '<p class="pcard-top"><span class="tag-pill"><bdi>' + E(p.camp.short) + '</bdi></span><span class="pnum num">' + two(p.id) + ' / ' + two(P.length) + '</span></p>' +
       '<h2 class="pcard-name"' + (inDialog ? ' id="pc-name"' : '') + '>' + E(p.name) + '</h2>' +
+      (p.desc ? '<p class="pcard-desc">' + E(p.desc) + '</p>' : '') +
       '<dl><dt>الفريق</dt><dd>' + E(p.team) + '</dd><dt>المعسكر</dt><dd><bdi>' + E(p.subLabel || p.camp.name) + '</bdi></dd></dl>' +
       '<div class="pqr"><div class="pqr-code' + (q ? '' : ' qr-gap') + '">' + (q || 'يظهر الرمز بعد إضافة الرابط') + '</div>' +
       '<p>امسح الرمز لتفتح المشروع في جوالك</p></div>' +
@@ -502,6 +622,7 @@
     $('i-now').textContent = two(R.order[0] + 1);
     $('i-all').textContent = two(R.list.length);
     $('i-name').textContent = p.name;
+    var dsc = $('i-desc'); dsc.textContent = p.desc || ''; dsc.hidden = !p.desc;
     $('i-by').textContent = p.team;
     $('i-camp').textContent = p.subLabel || p.camp.name;
     $('i-in').textContent = p.camp.name;
@@ -616,6 +737,11 @@
     $('to-room').setAttribute('aria-current', v === 'room' ? 'page' : 'false');
     if (v === 'corridor') { sizeTrack(); buildShell(); window.scrollTo(0, Math.round(camT * PXU)); readScroll(); cam = camT; paint(); }
     else window.scrollTo(0, 0);
+    fxGo();
+  }
+  /* on phones the open/QR buttons dock at the bottom of the screen while the cards are in view */
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { body.classList.toggle('dock-on', es[es.length - 1].isIntersecting); }, { threshold: .3 }).observe($('rstage'));
   }
   function route() {
     var h = decodeURIComponent((location.hash || '').slice(1)), m;
